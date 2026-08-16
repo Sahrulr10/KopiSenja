@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran - Kopi Senja</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+</head>
+<body>
+
+<div class="checkout-wrapper">
+
+    <div class="checkout-left">
+
+        <h2 class="checkout-title">Konfirmasi Pesanan</h2>
+
+        <!-- TOGGLE PICKUP / DELIVERY -->
+        <div class="delivery-toggle">
+            <button type="button" class="toggle-btn active" id="btn-pickup" data-mode="pickup">Pickup</button>
+            <button type="button" class="toggle-btn" id="btn-delivery" data-mode="delivery">Delivery</button>
+        </div>
+
+        <!-- RINGKASAN PESANAN -->
+        <div class="checkout-card">
+            <h3>Ringkasan Pesanan</h3>
+            <div class="order-list">
+                {% for item in cart %}
+                <div class="order-item">
+                    <div class="order-item-info">
+                        <span class="order-item-name">{{ item.name }} x{{ item.qty }}</span>
+                        {% if item.category == 'drink' and item.size %}
+                        <span class="order-item-pref">{{ item.size }} · {{ item.sugar }} · {{ item.ice }}</span>
+                        {% endif %}
+                    </div>
+                    <span>Rp {{ "{:,}".format(item.final_price * item.qty).replace(",", ".") }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="order-item" id="delivery-fee-row" style="display:none; border-bottom:none; padding-bottom:0;">
+                <span class="order-item-name">Ongkos Kirim</span>
+                <span>Rp 8.000</span>
+            </div>
+            <div class="order-total">
+                <span>Total</span>
+                <span class="total-price" id="total-price-display">Rp {{ "{:,}".format(total).replace(",", ".") }}</span>
+            </div>
+        </div>
+
+        <!-- PILIH OUTLET (PICKUP) -->
+        <div class="checkout-card" id="section-pickup">
+            <h3>Pilih Outlet</h3>
+            <div class="outlet-options">
+                <label class="option-card">
+                    <input type="radio" name="outlet" value="Bekasi" checked>
+                    <div class="option-content">
+                        <span class="option-title">Kopi Senja Bekasi</span>
+                        <span class="option-desc">Jl. Karang Satria, Bekasi</span>
+                    </div>
+                    <i class="fa-solid fa-circle-check check-icon"></i>
+                </label>
+                <label class="option-card">
+                    <input type="radio" name="outlet" value="Jakarta">
+                    <div class="option-content">
+                        <span class="option-title">Kopi Senja Jakarta</span>
+                        <span class="option-desc">Jl. Sudirman, Jakarta</span>
+                    </div>
+                    <i class="fa-solid fa-circle-check check-icon"></i>
+                </label>
+            </div>
+        </div>
+
+        <!-- DELIVERY -->
+        <div id="section-delivery" style="display:none;">
+
+            <!-- PILIH OUTLET DELIVERY -->
+            <div class="checkout-card">
+                <h3>Pilih Outlet</h3>
+
+                <div class="outlet-options">
+
+                    <label class="option-card">
+                        <input
+                            type="radio"
+                            name="delivery-outlet"
+                            value="Bekasi"
+                            checked
+                        >
+
+                        <div class="option-content">
+                            <span class="option-title">
+                                Kopi Senja Bekasi
+                            </span>
+
+                            <span class="option-desc">
+                                Jl. Karang Satria, Bekasi
+                            </span>
+                        </div>
+
+                        <i class="fa-solid fa-circle-check check-icon"></i>
+                    </label>
+
+
+                    <label class="option-card">
+                        <input
+                            type="radio"
+                            name="delivery-outlet"
+                            value="Jakarta"
+                        >
+
+                        <div class="option-content">
+                            <span class="option-title">
+                                Kopi Senja Jakarta
+                            </span>
+
+                            <span class="option-desc">
+                                Jl. Sudirman, Jakarta
+                            </span>
+                        </div>
+
+                        <i class="fa-solid fa-circle-check check-icon"></i>
+                    </label>
+
+                </div>
+            </div>
+
+
+            <!-- ALAMAT PENGIRIMAN -->
+            <div class="checkout-card">
+
+                <h3>Alamat Pengiriman</h3>
+
+                <!-- LOKASI GOOGLE MAPS -->
+                <div class="location-section">
+
+                    <label class="field-label">Lokasi Pengiriman</label>
+
+                    <div class="map-wrapper">
+
+                        <div id="delivery-map"></div>
+
+                        <button
+                            type="button"
+                            class="current-location-btn"
+                            id="current-location-btn">
+
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            Gunakan Lokasi Saya
+
+                        </button>
+
+                    </div>
+
+                    <div
+                        id="location-status"
+                        class="location-status">Pilih lokasi pada peta atau gunakan lokasi saat ini.
+
+                    </div>
+
+                </div>
+
+
+                <!-- ALAMAT / PATOKAN -->
+                <div class="address-section">
+                    <label class="field-label">Alamat / Patokan</label>
+                    <textarea
+                        id="address-input"
+                        class="address-input"
+                        placeholder="Contoh: Rumah warna putih, pagar hitam, dekat minimarket..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+
+                <button
+                    type="button"
+                    class="confirm-address-btn"
+                    id="confirm-address-btn">Konfirmasi Alamat</button>
+
+
+                <!-- ALAMAT SUDAH DIKONFIRMASI -->
+                <div
+                    id="address-confirmed"
+                    class="address-confirmed"
+                    style="display:none;"
+                >
+
+                    <div class="address-confirmed-info">
+
+                        <span class="address-badge">Terkonfirmasi</span>
+
+                        <p
+                            id="confirmed-address-text"
+                            class="confirmed-address-text">
+                        </p>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="edit-address-btn"
+                        id="edit-address-btn">
+
+                        Ubah
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- METODE PEMBAYARAN -->
+        <div class="checkout-card">
+            <h3>Metode Pembayaran</h3>
+            <div class="payment-options">
+                <label class="option-card">
+                    <input type="radio" name="payment" value="DANA" checked>
+                    <div class="option-content">
+                        <span class="payment-icon dana">DANA</span>
+                        <span class="option-title">DANA</span>
+                    </div>
+                    <i class="fa-solid fa-circle-check check-icon"></i>
+                </label>
+                <label class="option-card">
+                    <input type="radio" name="payment" value="GoPay">
+                    <div class="option-content">
+                        <span class="payment-icon gopay">G</span>
+                        <span class="option-title">GoPay</span>
+                    </div>
+                    <i class="fa-solid fa-circle-check check-icon"></i>
+                </label>
+                <label class="option-card">
+                    <input type="radio" name="payment" value="OVO">
+                    <div class="option-content">
+                        <span class="payment-icon ovo">OVO</span>
+                        <span class="option-title">OVO</span>
+                    </div>
+                    <i class="fa-solid fa-circle-check check-icon"></i>
+                </label>
+                <label class="option-card">
+                    <input type="radio" name="payment" value="ShopeePay">
+                    <div class="option-content">
+                        <span class="payment-icon shopee">S</span>
+                        <span class="option-title">ShopeePay</span>
+                    </div>
+                    <i class="fa-solid fa-circle-check check-icon"></i>
+                </label>
+            </div>
+        </div>
+
+        <!-- NOMOR TELEPON -->
+        <div class="checkout-card">
+            <h3>Nomor Telepon</h3>
+            <input
+                type="tel"
+                id="phone-input"
+                class="phone-input"
+                placeholder="Contoh: 08123456789"
+                maxlength="15"
+            >
+        </div>
+
+        <!-- TOMBOL BAYAR -->
+        <button class="pay-btn" id="pay-btn">Bayar Sekarang</button>
+
+    </div>
+
+</div>
+
+<script>
+    // Simpan data cart dari Flask ke JS
+    const cartData = {{ cart | tojson }};
+    const total = {{ total }};
+</script>
+
+<script src="{{ url_for('static', filename='js/checkout.js') }}"></script>
+<script
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBrp3-yQdNzXqRcR875cb7z4oQhEF3_uK0&callback=initDeliveryMap"
+    defer>
+</script>
+
+</body>
+</html>

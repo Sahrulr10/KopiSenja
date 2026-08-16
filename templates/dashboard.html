@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kopi Senja Dashboard</title>
+    <link rel="stylesheet"href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body 
+    data-logged-in="{{ 'true' if session.get('user') else 'false' }}"
+    data-login-error="{{ login_error or '' }}"
+    data-register-error="{{ register_error or '' }}"
+    data-login-success="{{ login_success or '' }}">
+
+<nav class="navbar">
+    <div class="logo">
+        <img src="{{ url_for('static', filename='img/kopisenja.png') }}">
+        <span>KOPI SENJA</span>
+    </div>
+
+    <div class="nav-right">
+        <div class="nav-menu">
+            <a href="#dashboard" class="nav-link active">Dashboard</a>
+            <a href="#blog" class="nav-link">Blog</a>
+            <div class="store-dropdown">
+                <a class="nav-link" id="store-nav-link">Store</a>
+                <div class="store-dropdown-menu">
+                    <a class="store-dropdown-item" data-target="coffee"><i class="fa-solid fa-mug-hot"></i>Coffee Menu</a>
+                    <a class="store-dropdown-item" data-target="noncoffee"><i class="fa-solid fa-leaf"></i>Non-Coffee Menu</a>
+                    <a class="store-dropdown-item" data-target="snacks"><i class="fa-solid fa-cookie-bite"></i>Snacks</a>
+                </div>
+            </div>
+            <a href="#location" class="nav-link">Location</a>
+            <a href="#about" class="nav-link">About</a>
+            <a href="#contact" class="nav-link">Contact</a>
+            <span class="nav-indicator"></span>
+        </div>
+
+        {% if session.get('user') %}
+        <div class="profile-menu">
+            <button class="profile-btn">
+                <span class="avatar">{{ session['user'][:2]|upper }}</span>
+            </button>
+            <div class="dropdown-menu">
+                <a href="/profile">Profile</a>
+                <a href="/settings">Settings</a>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+        {% else %}
+        <a href="#login" class="login-btn" id="open-login">Login</a>
+        {% endif %}
+
+    </div>
+
+    <!-- Hamburger di dalam navbar tapi di luar nav-right -->
+    <button class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+</nav>
+
+<!-- Overlay gelap di belakang sidebar -->
+<div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
+
+<!-- Mobile sidebar -->
+<div class="mobile-menu" id="mobile-menu">
+
+    <button class="mobile-menu-close" id="mobile-menu-close">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+
+    {% if session.get('user') %}
+    <div class="mobile-profile">
+        <span class="mobile-avatar">{{ session['user'][:2]|upper }}</span>
+        <div class="mobile-profile-info">
+            <span class="mobile-profile-name">{{ session['user'] }}</span>
+            <span class="mobile-profile-label">Akun Anda</span>
+        </div>
+    </div>
+    <a href="/profile" class="mobile-link"><i class="fa-solid fa-user"></i> Profile</a>
+    <a href="/logout" class="mobile-link mobile-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    {% else %}
+    <a href="#" class="mobile-link mobile-login" id="mobile-open-login">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+    </a>
+    {% endif %}
+
+    <div class="mobile-menu-divider"></div>
+
+    <a href="#dashboard" class="mobile-link">Dashboard</a>
+    <a href="#blog" class="mobile-link">Blog</a>
+    <a href="#store" class="mobile-link">Store</a>
+    <div class="mobile-store-sub">
+        <a class="mobile-sub-link" data-target="coffee">
+            <i class="fa-solid fa-mug-hot"></i> Coffee Menu
+        </a>
+        <a class="mobile-sub-link" data-target="noncoffee">
+            <i class="fa-solid fa-leaf"></i> Non-Coffee Menu
+        </a>
+        <a class="mobile-sub-link" data-target="snacks">
+            <i class="fa-solid fa-cookie-bite"></i> Snacks
+        </a>
+    </div>
+    <a href="#location" class="mobile-link">Location</a>
+    <a href="#about" class="mobile-link">About</a>
+    <a href="#contact" class="mobile-link">Contact</a>
+
+</div>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="section">
+
+    <section class="slider-container">
+
+    <div class="slider">
+
+        <img src="{{ url_for('static', filename='img/promolatte.png') }}">
+        <img src="{{ url_for('static', filename='img/dashboard.png') }}">
+        <img src="{{ url_for('static', filename='img/newpro.png') }}">
+
+    </div>
+
+    <button class="prev">❮</button>
+    <button class="next">❯</button>
+
+    </section>
+
+    <!-- HERO TEXT -->
+    <div class="hero-title">
+
+    <span class="senja-title-text">KOPI SENJA</span>
+    <h2 class="main-text">Kopi Senja</h2>
+    <p>Temukan cita rasa kopi terbaik untuk menemani setiap senjamu.</p>
+
+</div>
+
+</section>
+
+<!-- PROMO POPUP -->
+<div class="promo-overlay" id="promo-overlay">
+
+    <div class="promo-popup">
+
+        <button class="promo-close" id="promo-close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <img
+            src="{{ url_for('static', filename='img/promo.png') }}"
+            alt="Promo Kopi Senja"
+            class="promo-image"
+        >
+
+    </div>
+
+</div>
+
+<!-- BLOG -->
+<section id="blog" class="section">
+
+    <div class="section-title">
+        <span class="bg-text">KOJABREWLOG</span>
+    </div>
+
+    <div class="blog-container">
+
+        <div class="blog-card">
+            <div class="blog-img">
+                <img src="{{ url_for('static', filename='img/artikel.png') }}">
+            </div>
+            <div class="blog-content">
+                <h3>Kenapa Kopi Senja Paling Enak Dinikmati Saat Sore?</h3>
+                <p>Ternyata ada alasan ilmiah di balik nikmatnya kopi di kala senja. Mulai dari suhu udara hingga kondisi pikiran yang lebih rileks...</p>
+                <span class="blog-date">12 Juni 2026</span>
+            </div>
+        </div>
+
+        <div class="blog-card">
+            <div class="blog-img">
+                <img src="{{ url_for('static', filename='img/artikel2.png') }}">
+            </div>
+            <div class="blog-content">
+                <h3>Mengenal Proses Roasting Biji Kopi Nusantara</h3>
+                <p>Dari Aceh hingga Flores, setiap biji kopi punya karakter unik. Proses roasting yang tepat adalah kunci untuk menonjolkan cita rasanya...</p>
+                <span class="blog-date">5 Juni 2026</span>
+            </div>
+        </div>
+
+        <div class="blog-card">
+            <div class="blog-img">
+                <img src="{{ url_for('static', filename='img/artikel3.png') }}">
+            </div>
+            <div class="blog-content">
+                <h3>Latte Art: Seni di Balik Secangkir Kopi</h3>
+                <p>Tidak hanya soal rasa, latte art adalah ekspresi kreativitas barista. Pelajari teknik dasar yang bisa kamu coba di rumah...</p>
+                <span class="blog-date">28 Mei 2026</span>
+            </div>
+        </div>
+
+        <div class="blog-card">
+            <div class="blog-img">
+                <img src="{{ url_for('static', filename='img/artikel4.png') }}">
+            </div>
+            <div class="blog-content">
+                <h3>Tips Memilih Kopi yang Tepat untuk Mood Kamu</h3>
+                <p>Lagi butuh semangat atau justru ingin santai? Ternyata jenis kopi yang kamu pilih bisa mempengaruhi suasana hatimu sepanjang hari...</p>
+                <span class="blog-date">20 Mei 2026</span>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- STORE -->
+<section id="store" class="section">
+
+    <div class="section-title">
+
+        <span class="bg-text">
+            STORE
+        </span>
+
+    </div>
+
+    <div class="menu-section-title" id="coffee">
+        <div class="menu-section-line"></div>
+        <span class="menu-section-label">Coffee Menu</span>
+        <div class="menu-section-line"></div>
+    </div>
+
+    <div class="store-container">
+
+        <!-- CARD 1 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/americano.png') }}">
+            <h3>Americano</h3>
+            <p>Kopi hitam ringan dengan aroma espresso yang khas.</p>
+            <span class="price">Rp 25.000</span>
+            <button class="add-cart"data-name="Americano"data-price="25000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/cappucino.png') }}">
+            <h3>Cappuccino</h3>
+            <p>Perpaduan espresso dan foam susu yang lembut.</p>
+            <span class="price">Rp 30.000</span>
+            <button class="add-cart"data-name="Cappuccino"data-price="30000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/latte.png') }}">
+            <h3>Latte</h3>
+            <p>Rasa creamy dengan dominasi susu yang lembut.</p>
+            <span class="price">Rp 28.000</span>
+            <button class="add-cart"data-name="Latte"data-price="28000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+                <!-- CARD 4 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/senjabrew.png') }}">
+            <h3>Senja Brew</h3>
+            <p>Kopi hitam khas dengan sentuhan rasa yang kuat dan mantap untuk menemani suasana senja Anda.</p>
+            <span class="price">Rp 30.000</span>
+            <button class="add-cart"data-name="SenjaBrew"data-price="30000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+                <!-- CARD 5 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/macchiato.png') }}">
+            <h3>Macchiato</h3>
+            <p>Kombinasi espresso yang kuat dengan sedikit sentuhan foam susu lembut di atasnya.</p>
+            <span class="price">Rp 28.000</span>
+            <button class="add-cart"data-name="Macchiato"data-price="28000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+                <!-- CARD 6 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/mocha.png') }}">
+            <h3>Mocha</h3>
+            <p>Perpaduan sempurna antara kepekatan espresso, kelembutan susu, dan sentuhan cokelat yang manis.</p>
+            <span class="price">Rp 21.000</span>
+            <button class="add-cart"data-name="Mocha"data-price="21000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+    </div>
+
+    <div class="menu-section-title" id="noncoffee">
+        <div class="menu-section-line"></div>
+        <span class="menu-section-label">Non-Coffee Menu</span>
+        <div class="menu-section-line"></div>
+    </div>
+
+    <div class="store-container">
+
+        <!-- CARD 1 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/matcha.png') }}">
+            <h3>Matcha</h3>
+            <p>Teh hijau premium dengan rasa earthy yang menenangkan.</p>
+            <span class="price">Rp 28.000</span>
+            <button class="add-cart"data-name="Matcha"data-price="28000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+                <!-- CARD 2 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/chocolate.png') }}">
+            <h3>Chocolate</h3>
+            <p>Rasa manis dan pekat dari cokelat pilihan, cocok untuk pencinta manis.</p>
+            <span class="price">Rp 30.000</span>
+            <button class="add-cart"data-name="Chocolate"data-price="30000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+                        <!-- CARD 3 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/taro.png') }}">
+            <h3>Taro</h3>
+            <p>Rasa lembut khas ubi ungu dengan nuansa creamy.</p>
+            <span class="price">Rp 30.000</span>
+            <button class="add-cart"data-name="Taro"data-price="30000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+                                <!-- CARD 4 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/redvelvet.png') }}">
+            <h3>Red Velvet</h3>
+            <p>Perpaduan unik dengan aroma vanila dan sentuhan cokelat ringan.</p>
+            <span class="price">Rp 32.000</span>
+            <button class="add-cart"data-name="RedVelvet"data-price="32000" data-category="drink">Tambah ke Keranjang</button>
+
+        </div>
+
+    </div>
+
+    <div class="menu-section-title" id="snacks">
+        <div class="menu-section-line"></div>
+        <span class="menu-section-label">Snacks</span>
+        <div class="menu-section-line"></div>
+    </div>
+
+    <div class="store-container">
+
+        <!-- CARD 1 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/frenchfries.png') }}">
+            <h3>French Fries</h3>
+            <p>Kentang goreng renyah dengan rasa gurih yang klasik.</p>
+            <span class="price">Rp 22.000</span>
+            <button class="add-cart"data-name="FrenchFries"data-price="22000" data-category="snack">Tambah ke Keranjang</button>
+
+        </div>
+
+                <!-- CARD 2 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/dimsum.png') }}">
+            <h3>Dimsum</h3>
+            <p>Cemilan oriental dengan isian daging lembut dan kulit tipis.</p>
+            <span class="price">Rp 28.000</span>
+            <button class="add-cart"data-name="Dimsum"data-price="28000" data-category="snack">Tambah ke Keranjang</button>
+
+        </div>
+
+                <!-- CARD 3 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/singkonggoreng.png') }}">
+            <h3>Singkong Goreng</h3>
+            <p> Singkong lokal digoreng hingga garing, dengan tekstur empuk di dalam.<p>
+            <span class="price">Rp 20.000</span>
+            <button class="add-cart"data-name="Singkong"data-price="20000" data-category="snack">Tambah ke Keranjang</button>
+
+        </div>
+
+                <!-- CARD 4 -->
+        <div class="coffee-card">
+
+            <img src="{{ url_for('static', filename='img/satetaichan.png') }}">
+            <h3>Sate Taichan</h3>
+            <p>Sate ayam tanpa bumbu kacang, pedas gurih dengan sambal khas.</p>
+            <span class="price">Rp 30.000</span>
+            <button class="add-cart"data-name="SateTaichan"data-price="30000" data-category="snack">Tambah ke Keranjang</button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- LOCATION -->
+<section id="location" class="section">
+
+    <div class="about-title">
+
+        <span class="bg-text">
+            LOCATION
+        </span>
+
+    </div>
+
+    </div>
+
+    <div class="location-container">
+
+        <div class="location-card">
+
+            <h2>
+                 Kopi Senja Bekasi
+            </h2>
+
+            <p>
+                Jl. Karang Satria
+                Bekasi,
+                Indonesia
+            </p>
+
+            <p>
+                Buka setiap hari
+                08:00 - 22:00
+            </p>
+
+        </div>
+
+                <div class="location-card">
+
+            <h2>
+                 Kopi Senja Jakarta
+            </h2>
+
+            <p>
+                Jl. Sudirman
+                Jakarta,
+                Indonesia
+            </p>
+
+            <p>
+                Buka setiap hari
+                08:00 - 22:00
+            </p>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section">
+
+    <div class="about-title">
+
+        <span class="bg-text">
+            ABOUT US
+        </span>
+
+    </div>
+
+    <div class="about-container">
+
+        <div class="about-text">
+
+            <h2>
+                Our Story
+            </h2>
+
+            <p>
+                Berawal dari sebuah filosofi bahwa momen terbaik dalam sehari adalah saat matahari perlahan turun dan langit mulai berganti warna, Kopi Senja hadir untuk menemani langkah Anda pulang. Kami percaya bahwa setiap cangkir kopi bukan sekadar perpaduan antara kafein dan susu, melainkan sebuah media untuk merayakan jeda dari penatnya hari.
+                Di Kopi Senja, kami mengurasi biji kopi pilihan terbaik nusantara, meraciknya dengan sepenuh hati, dan menyajikannya khusus untuk Anda yang menghargai arti sebuah kehangatan. Kami ingin menjadi tempat di mana obrolan mengalir tanpa sekat, ide-ide baru lahir, atau sekadar menjadi saksi saat Anda ingin menikmati waktu sendirian bersama secangkir Latte hangat di kala senja.
+                Mari nikmati senja Anda, satu sesapan demi satu sesapan.
+            </p>
+
+            <p>
+                Kopi Senja lahir dari kecintaan kami terhadap kopi berkualitas dan momen-momen magis di penghujung hari. Kami hadir untuk menyajikan lebih dari sekadar minuman; kami menghadirkan ruang untuk jeda, refleksi, dan koneksi.
+            </p>
+
+        </div>
+
+        <div class="about-image">
+
+            <img src="{{ url_for('static', filename='img/about.png') }}">
+            
+            <img src="{{ url_for('static', filename='img/aboutus.png') }}">
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="section">
+
+    <div class="contact-title">
+
+        <span class="bg-text">
+            CONTACT US
+        </span>
+
+    </div>
+
+    <div class="social-links">
+
+        <a href="https://www.instagram.com/shrlrm10/" class="social-link">
+            <i class="fa-brands fa-instagram"></i>
+            <span>@kopisenja.id</span>
+        </a>
+        <a href="https://www.tiktok.com/@stfvk111" class="social-link">
+            <i class="fa-brands fa-tiktok"></i>
+            <span>@kopisenja.id</span>
+        </a>
+        <a href="https://www.youtube.com/@WindahBasudara" class="social-link">
+            <i class="fa-brands fa-youtube"></i>
+            <span>Kopi Senja</span>
+        </a>
+
+    </div>
+
+</section>
+
+<!-- Keranjang -->
+<!-- CART MINI BAR (muncul dari bawah) -->
+<div class="cart-mini-bar hidden" id="cart-mini-bar">
+    <div class="cart-mini-left">
+        <span class="cart-mini-count" id="cart-mini-count">1 produk</span>
+    </div>
+    <span class="cart-mini-total">Rp <span id="cart-mini-total">0</span></span>
+</div>
+
+<!-- CART PANEL (melebar ke atas) -->
+<div class="cart-panel" id="cart-panel">
+    <div class="cart-header">
+        <h2>Keranjang</h2>
+        <button id="close-cart">✕</button>
+    </div>
+    <div id="cart-items">
+        <p class="empty-cart">Keranjang masih kosong</p>
+    </div>
+    <div class="cart-footer">
+        <h3>Total: Rp <span id="cart-total">0</span></h3>
+        <button id="checkout-btn">Checkout</button>
+    </div>
+</div>
+
+<div id="toast" class="toast">Produk ditambahkan</div>
+
+<!-- Login -->
+<div class="modal-overlay" id="login-modal">
+    <div class="login-modal-box">
+
+        <button class="close-modal" id="close-login">✕</button>
+
+        <h2>Kopi Senja</h2>
+        <p class="login-subtitle">Login</p>
+
+        <form action="/login" method="POST">
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <!-- Tambahkan di sini -->
+        <div class="divider">
+            <span>atau</span>
+        </div>
+
+        <a href="/login/google" class="google-btn">
+            <img src="https://www.google.com/favicon.ico" width="18">
+            Login dengan Google
+        </a>
+
+        <p class="register-link">
+            Belum punya akun?
+            <a href="#" id="switch-to-register">Register</a>
+        </p>
+
+    </div>
+</div>
+
+<!-- Register -->
+<div class="modal-overlay" id="register-modal">
+    <div class="login-modal-box">
+
+        <button class="close-modal" id="close-register">✕</button>
+
+        <h2>Kopi Senja</h2>
+        <p class="login-subtitle">Register</p>
+
+        <form action="/register" method="POST">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Register</button>
+        </form>
+
+        <p class="register-link">
+            Sudah punya akun?
+            <a href="#" id="switch-to-login">Login</a>
+        </p>
+
+    </div>
+</div>
+
+<div id="notif-popup" class="notif-popup hidden">
+    <span id="notif-icon"></span>
+    <span id="notif-message"></span>
+</div>
+
+<script src="{{ url_for('static', filename='js/slider.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+<script src="{{ url_for('static', filename='js/loginModal.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/promoPopup.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Pesanan - Kopi Senja</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+</head>
+<body>
+
+<div class="checkout-wrapper" style="text-align:center; padding-top: 60px;">
+
+    <!-- STATUS ICON -->
+    <div id="status-icon" class="{{ 'success-icon' if order['status'] == 'completed' else 'reject-icon' if order['status'] == 'rejected' else 'pending-icon' }}">
+        {% if order['status'] == 'completed' %}
+        <i class="fa-solid fa-circle-check"></i>
+        {% elif order['status'] == 'rejected' %}
+        <i class="fa-solid fa-circle-xmark"></i>
+        {% elif order['status'] == 'confirmed' %}
+        {% else %}
+        <i class="fa-solid fa-clock"></i>
+        {% endif %}
+    </div>
+
+    <h2 class="checkout-title" id="status-title" style="text-align:center;">
+        {% if order['status'] == 'completed' %}
+            Pesanan Selesai
+        {% elif order['status'] == 'rejected' %}
+            Pesanan Ditolak
+        {% elif order['status'] == 'confirmed' %}
+            Pesanan Dikonfirmasi
+        {% else %}
+            Menunggu Konfirmasi...
+        {% endif %}
+    </h2>
+    <p id="status-desc" style="color:#aaa; margin-bottom: 30px;">
+        {% if order['status'] == 'completed' %}
+            {{ 'Pesanan sudah diambil. Terima kasih sudah memesan di Kopi Senja!' if order['delivery_type'] == 'pickup' else 'Pesanan sudah diterima. Terima kasih sudah memesan di Kopi Senja!' }}
+        {% elif order['status'] == 'rejected' %}
+            Maaf, pesanan kamu tidak dapat diproses. Silakan hubungi outlet untuk info lebih lanjut.
+        {% elif order['status'] == 'confirmed' %}
+            {{ 'Pesanan sedang disiapkan. Kami akan antar begitu selesai.' if order['delivery_type'] == 'delivery' else 'Pesanan sedang disiapkan di outlet.' }}
+        {% else %}
+            Pesanan kamu sedang ditinjau. Mohon tunggu sebentar.
+        {% endif %}
+    </p>
+
+    <!-- TIMER BAR (hanya tampil saat confirmed) -->
+    <div id="timer-section" style="{{ '' if order['status'] == 'confirmed' else 'display:none;' }} margin-bottom: 30px;">
+        <p style="color:#aaa; font-size:14px; margin-bottom: 10px;">
+            {% if order['delivery_type'] == 'delivery' %}
+            Estimasi pesanan tiba di alamat kamu
+            {% else %}
+            Estimasi pesanan siap diambil di
+            <strong id="outlet-name" style="color:#c19a6b;">Kopi Senja {{ order['outlet'] }}</strong>
+            {% endif %}
+        </p>
+        <div class="timer-bar-wrapper">
+            <div class="timer-bar" id="timer-bar"></div>
+        </div>
+        <p id="timer-text" style="color:#c19a6b; font-size:18px; font-weight:600; margin-top:12px;">
+            --:--
+        </p>
+    </div>
+
+    <!-- DETAIL PESANAN -->
+    <div class="checkout-card" style="text-align:left;">
+        <h3>Detail Pesanan</h3>
+        <div class="order-list">
+            {% for item in order['cart'] | fromjson %}
+            <div class="order-item">
+                <div class="order-item-info">
+                    <span class="order-item-name">{{ item.name }} x{{ item.qty }}</span>
+                    {% if item.category == 'drink' and item.size %}
+                    <span class="order-item-pref">{{ item.size }} · {{ item.sugar }} · {{ item.ice }}</span>
+                    {% endif %}
+                </div>
+                <span>Rp {{ "{:,}".format(item.final_price * item.qty).replace(",", ".") }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% if order['delivery_type'] == 'delivery' %}
+        <div class="order-item" style="border-bottom:none; padding-bottom:0;">
+            <span class="order-item-name">Ongkos Kirim</span>
+            <span>Rp 8.000</span>
+        </div>
+        {% endif %}
+        <div class="order-total">
+            <span>Total</span>
+            <span class="total-price">Rp {{ "{:,}".format(order['total']).replace(",", ".") }}</span>
+        </div>
+    </div>
+
+    <div class="checkout-card" style="text-align:left;">
+        <h3>Informasi</h3>
+        <div class="order-list">
+            {% if order['delivery_type'] == 'delivery' %}
+            <div class="order-item">
+                <span>Tipe Pesanan</span>
+                <span>Delivery</span>
+            </div>
+            <div class="order-item">
+                <span>Alamat Pengiriman</span>
+                <span style="text-align:right; max-width: 60%;">{{ order['address'] }}</span>
+            </div>
+            {% else %}
+            <div class="order-item">
+                <span>Tipe Pesanan</span>
+                <span>Pickup</span>
+            </div>
+            <div class="order-item">
+                <span>Outlet</span>
+                <span>Kopi Senja {{ order['outlet'] }}</span>
+            </div>
+            {% endif %}
+            <div class="order-item">
+                <span>Metode Pembayaran</span>
+                <span>{{ order['payment'] }}</span>
+            </div>
+            <div class="order-item" style="border:none;">
+                <span>Nomor Telepon</span>
+                <span>{{ order['phone'] }}</span>
+            </div>
+        </div>
+    </div>
+
+    <a href="/dashboard" class="pay-btn" style="text-decoration:none; margin-top:10px;">
+        <i class="fa-solid fa-house"></i>
+        Kembali ke Dashboard
+    </a>
+
+</div>
+
+<script>
+    const ORDER_ID = {{ order['id'] }};
+</script>
+
+<script src="{{ url_for('static', filename='js/order_status.js') }}"></script>
+
+</body>
+</html>

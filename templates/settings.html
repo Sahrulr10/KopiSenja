@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Kopi Senja</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+</head>
+<body>
+
+<div class="settings-wrapper">
+
+    <div class="settings-header">
+
+    <div class="settings-title-row">
+
+        <h2>Settings</h2>
+
+        <a href="/dashboard" class="close-settings">
+            <i class="fa-solid fa-xmark"></i>
+        </a>
+
+    </div>
+
+        <p>Atur preferensi akun kamu</p>
+
+    </div>
+
+    <!-- TAMPILAN -->
+    <div class="settings-card">
+        <div class="settings-section-label">
+            <i class="fa-solid fa-palette"></i>
+            Tampilan
+        </div>
+
+        <div class="setting-item">
+            <div class="setting-info">
+                <span class="setting-title">Bahasa</span>
+                <span class="setting-desc">Pilih bahasa tampilan aplikasi</span>
+            </div>
+            <select class="settings-select">
+                <option>Indonesia</option>
+                <option>English</option>
+            </select>
+        </div>
+
+    </div>
+
+    <!-- NOTIFIKASI -->
+    <div class="settings-card">
+        <div class="settings-section-label">
+            <i class="fa-solid fa-bell"></i>
+            Notifikasi
+        </div>
+
+        <div class="setting-item">
+            <div class="setting-info">
+                <span class="setting-title">Notifikasi Email</span>
+                <span class="setting-desc">Terima update pesanan lewat email</span>
+            </div>
+            <label class="toggle">
+                <input type="checkbox">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <div class="setting-info">
+                <span class="setting-title">Promo & Penawaran</span>
+                <span class="setting-desc">Dapatkan info promo terbaru dari kami</span>
+            </div>
+            <label class="toggle">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+    </div>
+
+    <!-- AKUN -->
+    <div class="settings-card">
+        <div class="settings-section-label">
+            <i class="fa-solid fa-user"></i>
+            Akun
+        </div>
+
+        <div class="setting-item">
+            <div class="setting-info">
+                <span class="setting-title">Hapus Riwayat Pesanan</span>
+                <span class="setting-desc">Hapus semua riwayat pesanan kamu</span>
+            </div>
+            <button class="btn-danger">Hapus</button>
+        </div>
+
+        <div class="setting-item" style="border:none;">
+            <div class="setting-info">
+                <span class="setting-title">Logout</span>
+                <span class="setting-desc">Keluar dari akun kamu</span>
+            </div>
+            <a href="/logout" class="btn-logout">Logout</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+
+</body>
+</html>

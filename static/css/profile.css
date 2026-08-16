@@ -1,0 +1,338 @@
+body {
+    background: linear-gradient(to bottom, #0a0a0a, #16100c, #24170f);
+    background-attachment: fixed;
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    color: white;
+}
+
+.back-btn-nav {
+    position: fixed;
+    top: 35px;
+    left: 50px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #c19a6b;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+
+    z-index: 1000;
+
+    transition: .3s;
+}
+
+.back-btn-nav:hover {
+    color: #fff;
+    transform: translateX(-3px);
+}
+
+.profile-wrapper {
+    max-width: 1100px;
+    margin: 120px auto 60px;
+    padding: 0 20px;
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+/* KIRI */
+.profile-left {
+    width: 300px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(193,154,107,.15);
+    border-radius: 24px;
+    padding: 35px 25px;
+    text-align: center;
+    position: sticky;
+    top: 100px;
+}
+
+.profile-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #c19a6b;
+    color: black;
+    font-size: 32px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    box-shadow: 0 8px 25px rgba(193,154,107,.3);
+}
+
+.profile-name {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.profile-member {
+    font-size: 13px;
+    color: #c19a6b;
+    margin-bottom: 28px;
+    letter-spacing: 1px;
+}
+
+.profile-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: left;
+    margin-bottom: 28px;
+}
+
+.profile-info-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 15px;
+    background: rgba(255,255,255,.04);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.06);
+}
+
+.profile-info-item i {
+    color: #c19a6b;
+    font-size: 16px;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.profile-info-item div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.info-label {
+    font-size: 10px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.info-value {
+    font-size: 13px;
+    color: white;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(231,76,60,.1);
+    border: 1px solid rgba(231,76,60,.25);
+    color: #e74c3c;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: .3s;
+}
+
+.logout-btn:hover {
+    background: #e74c3c;
+    color: white;
+}
+
+/* KANAN */
+.profile-right {
+    flex: 1;
+    min-width: 0;
+}
+
+.history-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #c19a6b;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.history-card {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: .3s;
+}
+
+.history-card:hover {
+    background: rgba(255,255,255,.07);
+}
+
+.history-card.status-pending { border-left: 4px solid #f39c12; }
+.history-card.status-confirmed { border-left: 4px solid #2ecc71; }
+.history-card.status-rejected { border-left: 4px solid #e74c3c; opacity: .6; }
+
+.history-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.history-id {
+    font-size: 16px;
+    font-weight: 700;
+    color: #c19a6b;
+}
+
+.history-status {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 50px;
+}
+
+.history-status.pending { background: rgba(243,156,18,.15); color: #f39c12; }
+.history-status.confirmed { background: rgba(46,204,113,.15); color: #2ecc71; }
+.history-status.rejected { background: rgba(231,76,60,.15); color: #e74c3c; }
+
+.history-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+.history-item-tag {
+    background: rgba(193,154,107,.1);
+    border: 1px solid rgba(193,154,107,.2);
+    color: #c19a6b;
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: 12px;
+}
+
+.history-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.05);
+}
+
+.history-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: #888;
+}
+
+.history-meta i {
+    color: #c19a6b;
+    margin-right: 5px;
+}
+
+.history-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.history-total {
+    font-size: 16px;
+    font-weight: 700;
+    color: #c19a6b;
+}
+
+.history-date {
+    font-size: 11px;
+    color: #555;
+}
+
+.empty-history {
+    text-align: center;
+    padding: 80px 0;
+    color: #555;
+}
+
+.empty-history i {
+    font-size: 50px;
+    margin-bottom: 15px;
+    display: block;
+    color: #333;
+}
+
+@media (max-width: 768px) {
+
+    .profile-wrapper {
+        flex-direction: column;
+        margin: 90px auto 40px;
+        padding: 0 15px;
+    }
+
+    .profile-left {
+        width: 100%;
+        position: static;
+    }
+
+    .history-card-footer {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+
+    .history-right {
+        align-items: flex-start;
+    }
+}
+
+/* ====== TAMBAHAN: histori pesanan yang bisa diklik + status baru ====== */
+
+.history-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.history-card-clickable {
+    cursor: pointer;
+    transition: .25s;
+}
+
+.history-card-clickable:hover {
+    border-color: rgba(193, 154, 107, 0.5);
+    transform: translateY(-2px);
+}
+
+.history-card-cta {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #c19a6b;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.history-status.completed {
+    color: #2ecc71;
+}
+
+.history-status.confirmed {
+    color: #c19a6b;
+}

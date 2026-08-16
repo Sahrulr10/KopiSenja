@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Kopi Senja</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+</head>
+<body>
+
+<div class="profile-wrapper">
+
+    <!-- KIRI: INFO USER -->
+    <div class="profile-left">
+
+        <div class="profile-avatar">
+            {{ user['username'][:2] | upper }}
+        </div>
+
+        <h2 class="profile-name">{{ user['username'] }}</h2>
+        <p class="profile-member">Member Kopi Senja</p>
+
+        <div class="profile-info-list">
+
+            <div class="profile-info-item">
+                <i class="fa-solid fa-envelope"></i>
+                <div>
+                    <span class="info-label">Email</span>
+                    <span class="info-value">{{ user['email'] }}</span>
+                </div>
+            </div>
+
+            <div class="profile-info-item">
+                <i class="fa-solid fa-calendar"></i>
+                <div>
+                    <span class="info-label">Bergabung Sejak</span>
+                    <span class="info-value">{{ user['created_at'].strftime('%d %B %Y') if user['created_at'] else 'N/A' }}</span>
+                </div>
+            </div>
+
+            <div class="profile-info-item">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <div>
+                    <span class="info-label">Total Pesanan</span>
+                    <span class="info-value">{{ orders | length }} Pesanan</span>
+                </div>
+            </div>
+
+        </div>
+
+        <a href="/logout" class="logout-btn">
+            Logout
+        </a>
+
+    </div>
+
+    <!-- KANAN: RIWAYAT PESANAN -->
+    <div class="profile-right">
+
+        <h3 class="history-title">
+            Riwayat Pesanan
+        </h3>
+
+        {% if orders %}
+            {% for order in orders %}
+            {% set is_active = order.status in ['pending', 'confirmed'] %}
+
+            {% if is_active %}
+            <a href="/order-status/{{ order.id }}" class="history-card-link">
+            {% endif %}
+
+            <div class="history-card status-{{ order.status }}{{ ' history-card-clickable' if is_active else '' }}">
+
+                <div class="history-card-header">
+                    <span class="history-id">#{{ loop.index }}</span>
+                    <span class="history-status {{ order.status }}">
+                        {% if order.status == 'pending' %}
+                            Menunggu Konfirmasi
+                        {% elif order.status == 'confirmed' %}
+                            Dikonfirmasi
+                        {% elif order.status == 'completed' %}
+                            Selesai
+                        {% elif order.status == 'rejected' %}
+                            Ditolak
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="history-items">
+                    {% for item in order.cart %}
+                    <span class="history-item-tag">{{ item.name }} x{{ item.qty }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="history-card-footer">
+                    <div class="history-meta">
+                        {% if order.delivery_type == 'delivery' %}
+                        <span>Delivery</span>
+                        {% else %}
+                        <span>Kopi Senja {{ order.outlet }}</span>
+                        {% endif %}
+                        <span>{{ order.payment }}</span>
+                    </div>
+                    <div class="history-right">
+                        <span class="history-total">Rp {{ "{:,}".format(order.total).replace(",", ".") }}</span>
+                        <span class="history-date">{{ order.created_at.strftime('%d %B %Y') }}</span>
+                    </div>
+                </div>
+
+                {% if is_active %}
+                <div class="history-card-cta">
+                    Lihat status pesanan <i class="fa-solid fa-arrow-right"></i>
+                </div>
+                {% endif %}
+
+            </div>
+
+            {% if is_active %}
+            </a>
+            {% endif %}
+
+            {% endfor %}
+        {% else %}
+            <div class="empty-history">
+                <p>Belum ada riwayat pesanan</p>
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

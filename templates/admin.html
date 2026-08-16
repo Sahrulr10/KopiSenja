@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Kopi Senja</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+<div class="admin-wrapper">
+
+    <h2 class="admin-title">Daftar Pesanan</h2>
+
+    {% if orders %}
+    {% for order in orders %}
+    <div class="order-card status-{{ order.status }}">
+
+        <div class="order-card-header">
+            <div>
+                <span class="order-id">#{{ order.id }}</span>
+                <span class="order-user">{{ order.username }}</span>
+            </div>
+            <span class="status-badge {{ order.status }}">
+                {% if order.status == 'pending' %}
+                    Pending
+                {% elif order.status == 'confirmed' %}
+                    Dikonfirmasi
+                {% elif order.status == 'completed' %}
+                    Selesai
+                {% elif order.status == 'rejected' %}
+                    Ditolak
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="order-card-body">
+
+            <div class="order-info-grid">
+                <div class="info-item">
+                    <span class="info-label">Tipe</span>
+                    <span>
+                        {% if order.delivery_type == 'delivery' %}
+                        Delivery
+                        {% else %}
+                        Pickup
+                        {% endif %}
+                    </span>
+                </div>
+                {% if order.delivery_type == 'delivery' %}
+                <div class="info-item" style="grid-column: span 2;">
+                    <span class="info-label">Alamat</span>
+                    <span>{{ order.address }}</span>
+                </div>
+                {% else %}
+                <div class="info-item">
+                    <span class="info-label">Outlet</span>
+                    <span>Kopi Senja {{ order.outlet }}</span>
+                </div>
+                {% endif %}
+                <div class="info-item">
+                    <span class="info-label">Pembayaran</span>
+                    <span>{{ order.payment }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Telepon</span>
+                    <span>{{ order.phone }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Total</span>
+                    <span class="info-total">Rp {{ "{:,}".format(order.total).replace(",", ".") }}</span>
+                </div>
+            </div>
+
+            <div class="order-items-list">
+                {% for item in order.cart %}
+                <span class="order-item-tag">
+                    {{ item.name }} x{{ item.qty }}
+                    {% if item.category == 'drink' and item.size %} ({{ item.size }} · {{ item.sugar }} · {{ item.ice }}){% endif %}
+                </span>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        {% if order.status == 'pending' %}
+        <div class="order-card-footer">
+            <form action="/admin/confirm/{{ order.id }}" method="POST" class="confirm-form">
+                <div class="estimasi-input">
+                    <label>Estimasi waktu (menit)</label>
+                    <input type="number" name="estimasi" value="10" min="1" max="120">
+                </div>
+                <button type="submit" class="btn-confirm">
+                    Konfirmasi
+                </button>
+            </form>
+            <form action="/admin/reject/{{ order.id }}" method="POST">
+                <button type="submit" class="btn-reject">
+                    Tolak
+                </button>
+            </form>
+        </div>
+        {% elif order.status == 'confirmed' %}
+        <div class="order-card-footer">
+            <form action="/admin/complete/{{ order.id }}" method="POST" style="width:100%;">
+                <button type="submit" class="btn-confirm" style="width:100%;">
+                    Selesaikan Pesanan
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <p class="order-time">{{ order.created_at }}</p>
+
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-orders">
+        <p>Belum ada pesanan masuk</p>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
