@@ -12,7 +12,7 @@ function pad(n) {
 
 function startCountdown(confirmedAtStr, estimasiMenit) {
     // confirmedAtStr dari SQLite format: "YYYY-MM-DD HH:MM:SS" (UTC)
-    const confirmedAt = new Date(confirmedAtStr.replace(" ", "T") + "Z").getTime();
+    const confirmedAt = new Date(confirmedAtStr).getTime();
     const totalMs = estimasiMenit * 60 * 1000;
     const endAt = confirmedAt + totalMs;
 

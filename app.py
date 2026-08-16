@@ -348,7 +348,7 @@ def api_order_status(order_id):
         "delivery_type": order["delivery_type"],
         "outlet": order["outlet"],
         "address": order["address"],
-        "confirmed_at": order["confirmed_at"]
+        "confirmed_at": order["confirmed_at"].isoformat() + "Z" if order["confirmed_at"] else None
     })
 
 @app.route("/admin")
