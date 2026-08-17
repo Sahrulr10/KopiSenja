@@ -2,12 +2,13 @@ const sections = document.querySelectorAll("section");
 const navLinks = document.querySelectorAll(".nav-link");
 const indicator = document.querySelector(".nav-indicator");
 const navMenu = document.querySelector(".nav-menu");
-const mobileMenuBtn = document.getElementById("mobile-menu-btn");
-const mobileSidebar = document.getElementById("mobile-sidebar");
-const mobileOverlay = document.getElementById("mobile-overlay");
-const mobileCloseBtn = document.getElementById("mobile-close-btn");
-const mobileStoreBtn = document.getElementById("mobile-store-btn");
-const mobileStore = document.querySelector(".mobile-store");
+const hamburger = document.getElementById("hamburger");
+const mobileMenu = document.getElementById("mobile-menu");
+const mobileMenuOverlay = document.getElementById("mobile-menu-overlay");
+const mobileMenuClose = document.getElementById("mobile-menu-close");
+const storeDropdownArrow = document.getElementById("store-dropdown-arrow");
+const mobileStoreArrow = document.getElementById("mobile-store-arrow");
+const mobileStoreSub = document.getElementById("mobile-store-sub");
 
 function openMobileSidebar() {
     hamburger.classList.add("open");
@@ -23,94 +24,31 @@ function closeMobileSidebar() {
     document.body.style.overflow = "";
 }
 
-const mobileMenuClose = document.getElementById("mobile-menu-close");
+// HAMBURGER
+hamburger.addEventListener("click", () => {
+    if (mobileMenu.classList.contains("open")) {
+        closeMobileSidebar();
+    } else {
+        openMobileSidebar();
+    }
+});
+
+// TOMBOL X
 if (mobileMenuClose) {
     mobileMenuClose.addEventListener("click", closeMobileSidebar);
 }
 
-// =========================================
-// HAMBURGER
-// =========================================
-
-if (mobileMenuBtn) {
-
-    mobileMenuBtn.addEventListener(
-        "click",
-        openMobileMenu
-    );
-
-}
-
-
-// =========================================
-// TOMBOL X
-// =========================================
-
-if (mobileCloseBtn) {
-
-    mobileCloseBtn.addEventListener(
-        "click",
-        closeMobileMenu
-    );
-
-}
-
-
-// =========================================
-// KLIK OVERLAY
-// =========================================
-
-if (mobileOverlay) {
-
-    mobileOverlay.addEventListener(
-        "click",
-        closeMobileMenu
-    );
-
-}
-
-
-// =========================================
-// STORE DROPDOWN
-// =========================================
-
-if (mobileStoreBtn) {
-
-    mobileStoreBtn.addEventListener(
-        "click",
-        () => {
-
-            mobileStore.classList.toggle("open");
-
-        }
-    );
-
-}
-
-
-// =========================================
-// KLIK LINK → TUTUP SIDEBAR
-// =========================================
-
-document
-    .querySelectorAll(".mobile-nav a")
-    .forEach(link => {
-
-        link.addEventListener(
-            "click",
-            closeMobileMenu
-        );
-
-    });
+// KLIK OVERLAY (area gelap di luar sidebar)
+mobileMenuOverlay.addEventListener("click", closeMobileSidebar);
 
 // Animasi logo dari home
 const dashLogo = document.getElementById("dashboard-transition-logo");
 if (dashLogo && sessionStorage.getItem("fromHome")) {
     sessionStorage.removeItem("fromHome");
-    
+
     setTimeout(() => {
         dashLogo.classList.add("show");
-        
+
         setTimeout(() => {
             dashLogo.classList.add("hide");
             setTimeout(() => {
@@ -131,6 +69,13 @@ function moveIndicator(link) {
 moveIndicator(document.querySelector(".nav-link.active"));
 
 window.addEventListener("scroll", () => {
+
+    const navbar = document.querySelector(".navbar");
+    if (window.scrollY > 50) {
+        navbar.classList.add("scrolled");
+    } else {
+        navbar.classList.remove("scrolled");
+    }
 
     if (window.scrollY < 100) {
         const dashboardLink = document.querySelector('a[href="#dashboard"]');
@@ -172,13 +117,16 @@ window.addEventListener("scroll", () => {
 const storeNavLink = document.getElementById("store-nav-link");
 const storeDropdownMenu = document.querySelector(".store-dropdown-menu");
 
-storeNavLink.addEventListener("click", (e) => {
+storeDropdownArrow.addEventListener("click", (e) => {
     e.stopPropagation();
+    e.preventDefault();
     storeDropdownMenu.classList.toggle("open");
+    storeDropdownArrow.classList.toggle("open");
 });
 
 document.addEventListener("click", () => {
     storeDropdownMenu.classList.remove("open");
+    storeDropdownArrow.classList.remove("open");
 });
 
 storeDropdownMenu.addEventListener("click", (e) => {
@@ -189,37 +137,21 @@ document.querySelectorAll(".store-dropdown-item").forEach(item => {
     item.addEventListener("click", function () {
         const target = document.getElementById(this.dataset.target);
         storeDropdownMenu.classList.remove("open");
+        storeDropdownArrow.classList.remove("open");
         if (target) {
             target.scrollIntoView({ behavior: "smooth", block: "start" });
         }
     });
 });
 
-// HAMBURGER MENU
-const hamburger = document.getElementById("hamburger");
-const mobileMenu = document.getElementById("mobile-menu");
-
-hamburger.addEventListener("click", () => {
-    if (mobileMenu.classList.contains("open")) {
-        closeMobileSidebar();
-    } else {
-        openMobileSidebar();
-    }
-});
-
-mobileMenuOverlay.addEventListener("click", closeMobileSidebar);
-
-// Tutup mobile menu saat link diklik
-document.querySelectorAll(".mobile-link").forEach(link => {
-    link.addEventListener("click", (closeMobileMenu) => {
-        hamburger.classList.remove("open");
-        mobileMenu.classList.remove("open");
-    });
+// Tutup mobile menu saat link biasa diklik (Dashboard, Blog, Location, dst)
+document.querySelectorAll(".mobile-link:not(#mobile-open-login)").forEach(link => {
+    link.addEventListener("click", closeMobileSidebar);
 });
 
 // Mobile store sub-menu scroll
 document.querySelectorAll(".mobile-sub-link").forEach(link => {
-    link.addEventListener("click", function() {
+    link.addEventListener("click", function () {
         const target = document.getElementById(this.dataset.target);
         closeMobileSidebar();
         if (target) {
@@ -230,11 +162,22 @@ document.querySelectorAll(".mobile-sub-link").forEach(link => {
     });
 });
 
+// Tombol Login di sidebar mobile
 const mobileOpenLogin = document.getElementById("mobile-open-login");
 if (mobileOpenLogin) {
     mobileOpenLogin.addEventListener("click", (e) => {
         e.preventDefault();
         closeMobileSidebar();
         document.getElementById("login-modal").classList.add("show");
+    });
+}
+
+// TOGGLE SUBMENU STORE - MOBILE
+if (mobileStoreArrow) {
+    mobileStoreArrow.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        mobileStoreSub.classList.toggle("open");
+        mobileStoreArrow.classList.toggle("open");
     });
 }

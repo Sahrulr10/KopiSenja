@@ -27,7 +27,10 @@
             <a href="#dashboard" class="nav-link active">Dashboard</a>
             <a href="#blog" class="nav-link">Blog</a>
             <div class="store-dropdown">
-                <a class="nav-link" id="store-nav-link">Store</a>
+                <a href="#store" class="nav-link" id="store-nav-link">Store</a>
+                <button type="button" class="store-dropdown-arrow" id="store-dropdown-arrow" aria-label="Buka menu store">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
                 <div class="store-dropdown-menu">
                     <a class="store-dropdown-item" data-target="coffee"><i class="fa-solid fa-mug-hot"></i>Coffee Menu</a>
                     <a class="store-dropdown-item" data-target="noncoffee"><i class="fa-solid fa-leaf"></i>Non-Coffee Menu</a>
@@ -96,8 +99,13 @@
 
     <a href="#dashboard" class="mobile-link">Dashboard</a>
     <a href="#blog" class="mobile-link">Blog</a>
-    <a href="#store" class="mobile-link">Store</a>
-    <div class="mobile-store-sub">
+    <div class="mobile-store">
+        <a href="#store" class="mobile-link mobile-store-link">Store</a>
+        <button type="button" class="mobile-store-arrow" id="mobile-store-arrow" aria-label="Buka menu store">
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+    </div>
+    <div class="mobile-store-sub" id="mobile-store-sub">
         <a class="mobile-sub-link" data-target="coffee">
             <i class="fa-solid fa-mug-hot"></i> Coffee Menu
         </a>

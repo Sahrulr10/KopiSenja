@@ -24,13 +24,25 @@ body {
     width: 100%;
     z-index: 1000;
 
-    background: transparent;
+    background: rgba(10, 8, 6, 0.15);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(193, 154, 107, 0);
 
     padding: 20px 50px;
 
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    transition: background .4s ease, backdrop-filter .4s ease, border-color .4s ease, padding .3s ease;
+}
+
+.navbar.scrolled {
+    background: rgba(10, 8, 6, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(193, 154, 107, 0.15);
 }
 
 .nav-right {
@@ -238,9 +250,9 @@ body {
 
 .store-dropdown {
     position: relative;
-
     display: flex;
     align-items: center;
+    gap: 6px;
 }
 
 .store-dropdown > .nav-link {
@@ -326,6 +338,31 @@ body {
     color: white;
 }
 
+/* PANAH DROPDOWN STORE - DESKTOP */
+.store-dropdown-arrow {
+    background: transparent;
+    border: none;
+    color: #d4b08c;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: color .3s;
+}
+
+.store-dropdown-arrow:hover {
+    color: white;
+}
+
+.store-dropdown-arrow i {
+    transition: transform .3s ease;
+}
+
+.store-dropdown-arrow.open i {
+    transform: rotate(180deg);
+}
 
 /* ==================================================
    HAMBURGER
@@ -1366,25 +1403,24 @@ body {
 /* STORE SUB MENU */
 
 .mobile-store-sub {
+    max-height: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-
     margin-left: 15px;
+    transition: max-height .35s ease;
+}
 
-    margin-bottom: 5px;
+.mobile-store-sub.open {
+    max-height: 300px;
 }
 
 .mobile-sub-link {
     padding: 10px 15px;
-
     color: #999;
-
     font-size: 13px;
-
     text-decoration: none;
-
     cursor: pointer;
-
     transition: .2s;
 }
 
@@ -1392,6 +1428,41 @@ body {
     color: #c19a6b;
 }
 
+/* STORE MOBILE - WRAPPER TEKS + PANAH */
+.mobile-store {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.mobile-store .mobile-link {
+    flex: 1;
+}
+
+.mobile-store-arrow {
+    background: transparent;
+    border: none;
+    color: #c19a6b;
+    cursor: pointer;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color .25s;
+}
+
+.mobile-store-arrow:hover {
+    color: white;
+}
+
+.mobile-store-arrow i {
+    transition: transform .3s ease;
+}
+
+.mobile-store-arrow.open i {
+    transform: rotate(180deg);
+}
 
 /* HAMBURGER OPEN */
 
@@ -1408,7 +1479,7 @@ body {
 }
 
 /* ================================
-   MEDIA QUERY
+   MEDIA QUERY MOBILE
 ================================ */
 
 @media (max-width: 768px) {
@@ -1510,6 +1581,23 @@ body {
         border-radius: 20px 20px 0 0;
     }
     .cart-panel.open { transform: translateY(0); }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+
+    .promo-popup {
+        width: 330px;
+        max-width: 82vw;
+    }
+
+    .promo-close {
+        width: 45px;
+        height: 45px;
+
+        bottom: -52px;
+    }
+
 }
 
 /* ============================= */
@@ -1623,21 +1711,9 @@ body {
     color: white;
 }
 
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-
-    .promo-popup {
-        width: 330px;
-        max-width: 82vw;
+/* PC */
+@media (min-width: 769px) {
+    .navbar.scrolled {
+        padding: 14px 50px;
     }
-
-    .promo-close {
-        width: 45px;
-        height: 45px;
-
-        bottom: -52px;
-    }
-
 }
