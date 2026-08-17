@@ -1,13 +1,16 @@
 const promoOverlay =
     document.getElementById("promo-overlay");
 
-const promoClose =
-    document.getElementById("promo-close");
-
 
 function openPromo() {
 
     promoOverlay.classList.add("show");
+
+    setTimeout(() => {
+
+        closePromo();
+
+    }, 3000);
 
 }
 
@@ -27,25 +30,5 @@ window.addEventListener("load", () => {
         openPromo();
 
     }, 700);
-
-});
-
-
-// Tombol X
-promoClose.addEventListener("click", () => {
-
-    closePromo();
-
-});
-
-
-// Klik area gelap untuk menutup
-promoOverlay.addEventListener("click", (event) => {
-
-    if (event.target === promoOverlay) {
-
-        closePromo();
-
-    }
 
 });

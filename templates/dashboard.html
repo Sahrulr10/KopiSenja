@@ -156,12 +156,15 @@
 
     <div class="promo-popup">
 
-        <button class="promo-close" id="promo-close">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
+        <div class="promo-progress-ring">
+            <svg viewBox="0 0 44 44">
+                <circle class="promo-progress-track" cx="22" cy="22" r="18"></circle>
+                <circle class="promo-progress-bar" cx="22" cy="22" r="18"></circle>
+            </svg>
+        </div>
 
         <img
-            src="{{ url_for('static', filename='img/promo.png') }}"
+            src="{{ url_for('static', filename='img/promopopup.png') }}"
             alt="Promo Kopi Senja"
             class="promo-image"
         >

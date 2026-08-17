@@ -1590,14 +1590,6 @@ body {
         width: 330px;
         max-width: 82vw;
     }
-
-    .promo-close {
-        width: 45px;
-        height: 45px;
-
-        bottom: -52px;
-    }
-
 }
 
 /* ============================= */
@@ -1633,7 +1625,7 @@ body {
 .promo-popup {
     position: relative;
 
-    width: 420px;
+    width: 550px;
     max-width: 88vw;
     max-height: 85vh;
 
@@ -1659,56 +1651,50 @@ body {
     display: block;
 
     width: 100%;
-    max-height: 85vh;
+    max-height: 95vh;
     object-fit: contain;
 
     border-radius: 18px;
 }
 
-
-/* TOMBOL X */
-
-.promo-close {
+/* PROGRESS RING (loading 3 detik) */
+.promo-progress-ring {
     position: absolute;
-
-    bottom: -55px;
-    left: 50%;
-
-    transform: translateX(-50%);
-
-    width: 48px;
-    height: 48px;
-
-    border-radius: 50%;
-
-    border: none;
-
-    background: white;
-    color: #16100c;
-
-    font-size: 22px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    cursor: pointer;
-
-    box-shadow:
-        0 8px 25px rgba(0,0,0,.35);
-
-    transition: .25s;
-
-    z-index: 2;
+    top: 14px;
+    left: 14px;
+    width: 34px;
+    height: 34px;
+    z-index: 3;
 }
 
-.promo-close:hover {
-    transform:
-        translateX(-50%)
-        scale(1.1);
+.promo-progress-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
 
-    background: #c19a6b;
-    color: white;
+.promo-progress-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.25);
+    stroke-width: 3;
+}
+
+.promo-progress-bar {
+    fill: none;
+    stroke: #c19a6b;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 8 5;
+    stroke-dashoffset: 113;
+}
+
+.promo-overlay.show .promo-progress-bar {
+    animation: promoProgress 3s linear forwards;
+}
+
+@keyframes promoProgress {
+    from { stroke-dashoffset: 113; }
+    to { stroke-dashoffset: 0; }
 }
 
 /* PC */
