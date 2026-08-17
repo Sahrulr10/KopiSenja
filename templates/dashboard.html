@@ -22,6 +22,10 @@
         <span>KOPI SENJA</span>
     </div>
 
+    <div class="navbar-search">
+        <input type="text" id="nav-search-input" placeholder="Search menu..." autocomplete="off">
+    </div>
+
     <div class="nav-right">
         <div class="nav-menu">
             <a href="#dashboard" class="nav-link active">Dashboard</a>
@@ -60,6 +64,11 @@
 
     </div>
 
+    <!-- Search icon mobile, di luar nav-right, sejajar hamburger -->
+    <button class="mobile-search-btn" id="mobile-search-btn">
+        <i class="fa-solid fa-magnifying-glass"></i>
+    </button>
+
     <!-- Hamburger di dalam navbar tapi di luar nav-right -->
     <button class="hamburger" id="hamburger">
         <span></span>
@@ -68,6 +77,17 @@
     </button>
 
 </nav>
+
+<!-- SEARCH BAR MOBILE (dropdown dari navbar) -->
+<div class="mobile-search-overlay" id="mobile-search-overlay">
+    <div class="mobile-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="mobile-search-input" placeholder="Search menu..." autocomplete="off">
+        <button class="mobile-search-close" id="mobile-search-close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+</div>
 
 <!-- Overlay gelap di belakang sidebar -->
 <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>

@@ -181,3 +181,91 @@ if (mobileStoreArrow) {
         mobileStoreArrow.classList.toggle("open");
     });
 }
+
+// SEARCH PRODUK - LOGIC BERSAMA (dipakai desktop & mobile)
+function filterStoreProducts(query) {
+    const q = query.trim().toLowerCase();
+
+    document.querySelectorAll(".store-container").forEach(container => {
+        let anyVisible = false;
+
+        container.querySelectorAll(".coffee-card").forEach(card => {
+            const name = card.querySelector("h3").textContent.toLowerCase();
+            const match = name.includes(q);
+            card.style.display = match ? "" : "none";
+            if (match) anyVisible = true;
+        });
+
+        const sectionTitle = container.previousElementSibling;
+        if (sectionTitle && sectionTitle.classList.contains("menu-section-title")) {
+            sectionTitle.style.display = (q === "" || anyVisible) ? "" : "none";
+        }
+    });
+}
+
+// SEARCH DESKTOP
+const navSearchInput = document.getElementById("nav-search-input");
+
+if (navSearchInput) {
+
+    navSearchInput.addEventListener("focus", () => {
+        const storeSection = document.getElementById("store");
+        if (storeSection) {
+            storeSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    });
+
+    navSearchInput.addEventListener("input", () => {
+        filterStoreProducts(navSearchInput.value);
+    });
+}
+
+// SEARCH MOBILE
+const mobileSearchBtn = document.getElementById("mobile-search-btn");
+const mobileSearchOverlay = document.getElementById("mobile-search-overlay");
+const mobileSearchInput = document.getElementById("mobile-search-input");
+const mobileSearchClose = document.getElementById("mobile-search-close");
+
+function openMobileSearch() {
+    mobileSearchOverlay.classList.add("show");
+    setTimeout(() => mobileSearchInput.focus(), 300);
+}
+
+function closeMobileSearch() {
+    mobileSearchOverlay.classList.remove("show");
+}
+
+if (mobileSearchBtn) {
+    mobileSearchBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openMobileSearch();
+
+        const storeSection = document.getElementById("store");
+        if (storeSection) {
+            storeSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    });
+}
+
+if (mobileSearchClose) {
+    mobileSearchClose.addEventListener("click", closeMobileSearch);
+}
+
+if (mobileSearchInput) {
+    mobileSearchInput.addEventListener("input", () => {
+        filterStoreProducts(mobileSearchInput.value);
+    });
+}
+
+// Klik di luar search box mobile -> tutup
+document.addEventListener("click", (e) => {
+    if (
+        mobileSearchOverlay &&
+        mobileSearchOverlay.classList.contains("show") &&
+        !mobileSearchOverlay.contains(e.target) &&
+        e.target !== mobileSearchBtn &&
+        !mobileSearchBtn.contains(e.target)
+    ) {
+        closeMobileSearch();
+    }
+});
