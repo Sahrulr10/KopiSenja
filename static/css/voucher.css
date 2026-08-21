@@ -1,0 +1,155 @@
+body {
+    background: linear-gradient(to bottom, #0a0a0a, #16100c, #24170f);
+    background-attachment: fixed;
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    color: white;
+}
+
+.voucher-page-wrapper {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 50px 20px 80px;
+}
+
+.voucher-page-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.voucher-back-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: .25s;
+    flex-shrink: 0;
+}
+
+.voucher-back-btn:hover {
+    background: #c19a6b;
+}
+
+.voucher-page-header h2 {
+    color: #c19a6b;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* VOUCHER CARD */
+.voucher-card {
+    display: flex;
+    align-items: stretch;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(193,154,107,.2);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    transition: .25s;
+}
+
+.voucher-card:hover {
+    background: rgba(255,255,255,.08);
+}
+
+.voucher-card.voucher-used {
+    opacity: .5;
+    filter: grayscale(60%);
+}
+
+.voucher-card-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 100px;
+    padding: 18px 10px;
+    background: rgba(193,154,107,.12);
+    border-right: 1px dashed rgba(193,154,107,.35);
+}
+
+.voucher-discount {
+    color: #c19a6b;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.voucher-off-label {
+    color: #888;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-top: 4px;
+}
+
+.voucher-card-right {
+    flex: 1;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.voucher-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.voucher-name {
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.voucher-status-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 30px;
+    white-space: nowrap;
+}
+
+.voucher-status-badge.unused {
+    background: rgba(46, 204, 113, .15);
+    color: #2ecc71;
+}
+
+.voucher-status-badge.used {
+    background: rgba(136, 136, 136, .15);
+    color: #888;
+}
+
+.voucher-code {
+    color: #888;
+    font-size: 12px;
+    letter-spacing: .5px;
+}
+
+.voucher-condition {
+    color: #999;
+    font-size: 12px;
+}
+
+/* EMPTY STATE */
+.voucher-empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: #777;
+}
+
+.voucher-empty i {
+    font-size: 42px;
+    color: #444;
+    margin-bottom: 16px;
+    display: block;
+}

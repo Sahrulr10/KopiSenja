@@ -71,9 +71,61 @@ def init_db():
     )
     """)
 
+    # --- VOUCHER SYSTEM ---
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS vouchers (
+        id SERIAL PRIMARY KEY,
+        code TEXT UNIQUE NOT NULL,
+        name TEXT NOT NULL,
+        discount_type TEXT NOT NULL,
+        discount_value INTEGER NOT NULL,
+        max_discount INTEGER,
+        min_purchase INTEGER NOT NULL DEFAULT 0,
+        auto_assign_new_user BOOLEAN NOT NULL DEFAULT FALSE,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        valid_until TIMESTAMP,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS user_vouchers (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        voucher_id INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'unused',
+        assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        used_at TIMESTAMP,
+        order_id INTEGER
+    )
+    """)
+
+    cursor.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS voucher_id INTEGER")
+    cursor.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_amount INTEGER DEFAULT 0")
+
+    # Seed voucher welcome untuk user baru (50%, tanpa batas maksimal, tanpa minimal belanja)
+    cursor.execute("""
+        INSERT INTO vouchers (code, name, discount_type, discount_value, max_discount, min_purchase, auto_assign_new_user, is_active)
+        VALUES ('WELCOME50', 'Voucher Pengguna Baru 50%', 'percent', 50, NULL, 0, TRUE, TRUE)
+        ON CONFLICT (code) DO NOTHING
+    """)
+
     conn.commit()
     cursor.close()
     conn.close()
+
+def assign_welcome_vouchers(cursor, user_id):
+    cursor.execute("SELECT id FROM vouchers WHERE auto_assign_new_user = TRUE AND is_active = TRUE")
+    vouchers_to_assign = cursor.fetchall()
+
+    for v in vouchers_to_assign:
+        cursor.execute(
+            "INSERT INTO user_vouchers (user_id, voucher_id, status) VALUES (%s, %s, 'unused')",
+            (user_id, v["id"])
+        )
+
+def compute_cart_subtotal(cart):
+    return sum(item["final_price"] * item["qty"] for item in cart)
 
 init_db()
 
@@ -108,6 +160,9 @@ def register():
             (username, email, hashed_password)
         )
         new_id = cursor.fetchone()["id"]
+        conn.commit()
+
+        assign_welcome_vouchers(cursor, new_id)
         conn.commit()
 
         cursor.execute("SELECT * FROM users WHERE id=%s", (new_id,))
@@ -182,11 +237,16 @@ def google_callback():
 
         if not user:
             cursor.execute(
-                "INSERT INTO users (username, email, password, google_id) VALUES (%s, %s, %s, %s)",
+                "INSERT INTO users (username, email, password, google_id) VALUES (%s, %s, %s, %s) RETURNING id",
                 (username, email, "", google_id)
             )
+            new_id = cursor.fetchone()["id"]
             conn.commit()
-            cursor.execute("SELECT * FROM users WHERE email=%s", (email,))
+
+            assign_welcome_vouchers(cursor, new_id)
+            conn.commit()
+
+            cursor.execute("SELECT * FROM users WHERE id=%s", (new_id,))
             user = cursor.fetchone()
         else:
             cursor.execute("UPDATE users SET google_id=%s WHERE email=%s", (google_id, email))
@@ -223,6 +283,17 @@ def profile():
     user = cursor.fetchone()
     cursor.execute("SELECT * FROM orders WHERE user_id=%s ORDER BY created_at DESC", (session["user_id"],))
     orders = cursor.fetchall()
+
+    cursor.execute("""
+        SELECT uv.id AS user_voucher_id, uv.status, uv.used_at,
+               v.code, v.name, v.discount_type, v.discount_value, v.max_discount, v.min_purchase
+        FROM user_vouchers uv
+        JOIN vouchers v ON v.id = uv.voucher_id
+        WHERE uv.user_id = %s
+        ORDER BY uv.assigned_at DESC
+    """, (session["user_id"],))
+    vouchers = cursor.fetchall()
+
     conn.close()
 
     orders_list = []
@@ -239,7 +310,27 @@ def profile():
             "created_at": o["created_at"]
         })
 
-    return render_template("profile.html", user=user, orders=orders_list)
+    return render_template("profile.html", user=user, orders=orders_list, vouchers=vouchers)
+
+@app.route("/voucher")
+def voucher_page():
+    if "user" not in session:
+        return redirect("/dashboard")
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT uv.id AS user_voucher_id, uv.status, uv.used_at,
+               v.code, v.name, v.discount_type, v.discount_value, v.max_discount, v.min_purchase
+        FROM user_vouchers uv
+        JOIN vouchers v ON v.id = uv.voucher_id
+        WHERE uv.user_id = %s
+        ORDER BY uv.assigned_at DESC
+    """, (session["user_id"],))
+    vouchers = cursor.fetchall()
+    conn.close()
+
+    return render_template("voucher.html", vouchers=vouchers)
 
 @app.route("/settings")
 def settings():
@@ -261,8 +352,22 @@ def checkout():
         size_extra = SIZE_PRICE.get(item.get("size", "Small"), 0) if item.get("category") == "drink" else 0
         item["final_price"] = item["price"] + size_extra
 
-    total = sum(item["final_price"] * item["qty"] for item in cart)
-    return render_template("checkout.html", cart=cart, total=total)
+    total = compute_cart_subtotal(cart)
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT uv.id AS user_voucher_id, v.code, v.name,
+               v.discount_type, v.discount_value, v.max_discount, v.min_purchase
+        FROM user_vouchers uv
+        JOIN vouchers v ON v.id = uv.voucher_id
+        WHERE uv.user_id = %s AND uv.status = 'unused' AND v.is_active = TRUE
+        ORDER BY uv.assigned_at DESC
+    """, (session["user_id"],))
+    vouchers = cursor.fetchall()
+    conn.close()
+
+    return render_template("checkout.html", cart=cart, total=total, vouchers=vouchers)
 
 @app.route("/order", methods=["POST"])
 def order():
@@ -275,9 +380,8 @@ def order():
     payment = request.form.get("payment")
     phone = request.form.get("phone")
     cart_data = request.form.get("cart_data", "[]")
-    total = request.form.get("total")
+    voucher_user_id = request.form.get("voucher_user_id") or None
 
-    # Validasi dasar di sisi server, jangan cuma percaya JS di client
     if delivery_type not in ("pickup", "delivery"):
         delivery_type = "pickup"
 
@@ -287,24 +391,65 @@ def order():
     if delivery_type == "delivery" and not address:
         return redirect("/checkout")
 
+    cart = json.loads(cart_data)
+    subtotal = compute_cart_subtotal(cart)
+
+    DELIVERY_FEE = 8000
+    delivery_fee = DELIVERY_FEE if delivery_type == "delivery" else 0
+
     conn = get_db()
     cursor = conn.cursor()
+
+    discount_amount = 0
+    voucher_id_to_mark = None
+
+    if voucher_user_id:
+        cursor.execute("""
+            SELECT uv.id AS user_voucher_id, uv.status, v.discount_type,
+                   v.discount_value, v.max_discount, v.min_purchase, v.is_active
+            FROM user_vouchers uv
+            JOIN vouchers v ON v.id = uv.voucher_id
+            WHERE uv.id = %s AND uv.user_id = %s
+        """, (voucher_user_id, session["user_id"]))
+        uv = cursor.fetchone()
+
+        if uv and uv["status"] == "unused" and uv["is_active"] and subtotal >= uv["min_purchase"]:
+            if uv["discount_type"] == "percent":
+                discount_amount = subtotal * uv["discount_value"] // 100
+                if uv["max_discount"]:
+                    discount_amount = min(discount_amount, uv["max_discount"])
+            else:
+                discount_amount = min(uv["discount_value"], subtotal)
+
+            voucher_id_to_mark = uv["user_voucher_id"]
+
+    final_total = subtotal - discount_amount + delivery_fee
+
     cursor.execute("""
-        INSERT INTO orders (user_id, username, cart, total, delivery_type, outlet, address, payment, phone, status)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'pending')
+        INSERT INTO orders (user_id, username, cart, total, delivery_type, outlet, address, payment, phone, status, voucher_id, discount_amount)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'pending', %s, %s)
         RETURNING id
     """, (
         session["user_id"],
         session["user"],
         cart_data,
-        int(float(total)),
+        final_total,
         delivery_type,
         outlet,
         address,
         payment,
-        phone
+        phone,
+        voucher_id_to_mark,
+        discount_amount
     ))
     order_id = cursor.fetchone()["id"]
+
+    if voucher_id_to_mark:
+        cursor.execute("""
+            UPDATE user_vouchers SET status = 'used', used_at = CURRENT_TIMESTAMP, order_id = %s
+            WHERE id = %s
+        """, (order_id, voucher_id_to_mark))
+
     conn.commit()
     conn.close()
 

@@ -47,34 +47,42 @@
             <span class="nav-indicator"></span>
         </div>
 
-        {% if session.get('user') %}
-        <div class="profile-menu">
-            <button class="profile-btn">
-                <span class="avatar">{{ session['user'][:2]|upper }}</span>
-            </button>
-            <div class="dropdown-menu">
-                <a href="/profile">Profile</a>
-                <a href="/settings">Settings</a>
-                <a href="/logout">Logout</a>
+        <div class="nav-auth-slot">
+            {% if session.get('user') %}
+            <div class="profile-menu">
+                <button class="profile-btn">
+                    <span class="avatar">{{ session['user'][:2]|upper }}</span>
+                </button>
+                <div class="dropdown-menu">
+                    <a href="/profile">Profile</a>
+                    <a href="/voucher">My Voucher</a>
+                    <a href="/settings">Settings</a>
+                    <a href="/logout">Logout</a>
+                </div>
             </div>
+            {% else %}
+            <button class="avatar-guest" id="open-login">
+                <i class="fa-solid fa-question"></i>
+            </button>
+            {% endif %}
         </div>
-        {% else %}
-        <a href="#login" class="login-btn" id="open-login">Login</a>
-        {% endif %}
 
     </div>
 
-    <!-- Search icon mobile, di luar nav-right, sejajar hamburger -->
-    <button class="mobile-search-btn" id="mobile-search-btn">
-        <i class="fa-solid fa-magnifying-glass"></i>
-    </button>
+    <!-- Search icon + Hamburger, dikelompokkan biar nempel di mobile -->
+    <div class="mobile-nav-actions">
 
-    <!-- Hamburger di dalam navbar tapi di luar nav-right -->
-    <button class="hamburger" id="hamburger">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
+        <button class="mobile-search-btn" id="mobile-search-btn">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <button class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+    </div>
 
 </nav>
 
@@ -108,6 +116,7 @@
         </div>
     </div>
     <a href="/profile" class="mobile-link"><i class="fa-solid fa-user"></i> Profile</a>
+    <a href="/voucher" class="mobile-link"><i class="fa-solid fa-ticket"></i> My Voucher</a>
     <a href="/logout" class="mobile-link mobile-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
     {% else %}
     <a href="#" class="mobile-link mobile-login" id="mobile-open-login">

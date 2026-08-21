@@ -51,6 +51,11 @@ body {
     gap: 25px;
 }
 
+.nav-auth-slot {
+    display: flex;
+    align-items: center;
+}
+
 /* ================================
    LOGO
 ================================ */
@@ -210,6 +215,33 @@ body {
     font-weight: bold;
 
     transition: all 0.3s ease;
+}
+
+.avatar-guest {
+    width: 45px;
+    height: 45px;
+
+    border-radius: 50%;
+    border: none;
+
+    background: rgba(255, 255, 255, 0.08);
+    color: #d4b08c;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 16px;
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+.avatar-guest:hover {
+    background: #c19a6b;
+    color: white;
+    transform: scale(1.08);
+    box-shadow: 0 0 15px rgba(193, 154, 107, 0.5);
 }
 
 .avatar:hover {
@@ -470,6 +502,10 @@ body {
 
     z-index: 1101;
     transition: .25s;
+}
+
+.mobile-nav-actions {
+    display: none;
 }
 
 .mobile-search-btn:hover {
@@ -1633,6 +1669,7 @@ body {
     .navbar { padding: 15px 20px; }
     .nav-right { display: none !important; }
     .hamburger { display: flex !important; }
+    .mobile-nav-actions { display: flex !important; }
     .mobile-search-btn { display: flex !important; }
     .logo span { font-size: 18px; }
     .navbar-search { display: none; }

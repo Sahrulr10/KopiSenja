@@ -1,20 +1,19 @@
 const payBtn = document.getElementById("pay-btn");
 const phoneInput = document.getElementById("phone-input");
-
 const btnPickup = document.getElementById("btn-pickup");
 const btnDelivery = document.getElementById("btn-delivery");
 const sectionPickup = document.getElementById("section-pickup");
 const sectionDelivery = document.getElementById("section-delivery");
-
 const addressForm = document.getElementById("address-form");
 const addressInput = document.getElementById("address-input");
 const confirmAddressBtn = document.getElementById("confirm-address-btn");
 const addressConfirmed = document.getElementById("address-confirmed");
 const confirmedAddressText = document.getElementById("confirmed-address-text");
 const editAddressBtn = document.getElementById("edit-address-btn");
-
 const deliveryFeeRow = document.getElementById("delivery-fee-row");
 const totalPriceDisplay = document.getElementById("total-price-display");
+const voucherDiscountRow = document.getElementById("voucher-discount-row");
+const voucherDiscountAmount = document.getElementById("voucher-discount-amount");
 
 const DELIVERY_FEE = 8000;
 
@@ -185,10 +184,41 @@ function formatRupiah(value) {
     return "Rp " + value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
+function getSelectedVoucherDiscount(subtotal) {
+    const selected = document.querySelector('input[name="voucher"]:checked');
+    if (!selected || !selected.value) return 0;
+
+    const type = selected.dataset.discountType;
+    const value = parseInt(selected.dataset.discountValue, 10) || 0;
+    const maxDiscount = selected.dataset.maxDiscount ? parseInt(selected.dataset.maxDiscount, 10) : null;
+
+    let discount = 0;
+    if (type === "percent") {
+        discount = Math.floor(subtotal * value / 100);
+        if (maxDiscount !== null) {
+            discount = Math.min(discount, maxDiscount);
+        }
+    } else if (type === "fixed") {
+        discount = Math.min(value, subtotal);
+    }
+
+    return discount;
+}
+
 function updateTotalDisplay() {
-    const finalTotal = deliveryMode === "delivery" ? total + DELIVERY_FEE : total;
+    const deliveryFee = deliveryMode === "delivery" ? DELIVERY_FEE : 0;
+    const discount = getSelectedVoucherDiscount(total);
+    const finalTotal = total - discount + deliveryFee;
+
     totalPriceDisplay.textContent = formatRupiah(finalTotal);
     deliveryFeeRow.style.display = deliveryMode === "delivery" ? "flex" : "none";
+
+    if (discount > 0) {
+        voucherDiscountRow.style.display = "flex";
+        voucherDiscountAmount.textContent = "- " + formatRupiah(discount);
+    } else {
+        voucherDiscountRow.style.display = "none";
+    }
 }
 
 function setMode(mode) {
@@ -209,6 +239,9 @@ function setMode(mode) {
     updateTotalDisplay();
 }
 
+document.querySelectorAll('input[name="voucher"]').forEach(radio => {
+    radio.addEventListener("change", updateTotalDisplay);
+});
 btnPickup.addEventListener("click", () => setMode("pickup"));
 btnDelivery.addEventListener("click", () => setMode("delivery"));
 
@@ -349,11 +382,22 @@ payBtn.addEventListener("click", () => {
     // TOTAL
     // =========================
 
-    const finalTotal =
-        deliveryMode === "delivery"
-            ? total + DELIVERY_FEE
-            : total;
+    const deliveryFeeFinal =
+    deliveryMode === "delivery"
+        ? DELIVERY_FEE
+        : 0;
 
+    const voucherDiscountFinal =
+        getSelectedVoucherDiscount(total);
+
+    const finalTotal =
+        total - voucherDiscountFinal + deliveryFeeFinal;
+
+    const selectedVoucherInput =
+        document.querySelector('input[name="voucher"]:checked');
+
+    const voucherUserId =
+        selectedVoucherInput ? selectedVoucherInput.value : "";
 
     // =========================
     // KIRIM KE FLASK
@@ -399,7 +443,10 @@ payBtn.addEventListener("click", () => {
             JSON.stringify(cartData),
 
         total:
-            finalTotal
+            finalTotal,
+
+        voucher_user_id:
+            voucherUserId
 
     };
 

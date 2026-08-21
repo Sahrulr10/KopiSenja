@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Voucher - Kopi Senja</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/voucher.css') }}">
+</head>
+<body>
+
+<div class="voucher-page-wrapper">
+
+    <div class="voucher-page-header">
+        <a href="/dashboard" class="voucher-back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h2>My Voucher</h2>
+    </div>
+
+    {% if vouchers %}
+        {% for v in vouchers %}
+        <div class="voucher-card {{ 'voucher-used' if v.status == 'used' else '' }}">
+
+            <div class="voucher-card-left">
+                <span class="voucher-discount">
+                    {% if v.discount_type == 'percent' %}
+                        {{ v.discount_value }}%
+                    {% else %}
+                        Rp {{ "{:,}".format(v.discount_value).replace(",", ".") }}
+                    {% endif %}
+                </span>
+                <span class="voucher-off-label">OFF</span>
+            </div>
+
+            <div class="voucher-card-right">
+                <div class="voucher-card-top">
+                    <span class="voucher-name">{{ v.name }}</span>
+                    <span class="voucher-status-badge {{ v.status }}">
+                        {{ 'Terpakai' if v.status == 'used' else 'Tersedia' }}
+                    </span>
+                </div>
+                <span class="voucher-code">Kode: {{ v.code }}</span>
+                {% if v.min_purchase and v.min_purchase > 0 %}
+                <span class="voucher-condition">Min. belanja Rp {{ "{:,}".format(v.min_purchase).replace(",", ".") }}</span>
+                {% endif %}
+                {% if v.max_discount %}
+                <span class="voucher-condition">Maks. potongan Rp {{ "{:,}".format(v.max_discount).replace(",", ".") }}</span>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="voucher-empty">
+            <i class="fa-solid fa-ticket"></i>
+            <p>Belum ada voucher</p>
+        </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -634,3 +634,12 @@ body {
     }
 
 }
+
+.voucher-disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.voucher-disabled input {
+    cursor: not-allowed;
+}

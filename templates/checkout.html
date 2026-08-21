@@ -43,9 +43,73 @@
                 <span class="order-item-name">Ongkos Kirim</span>
                 <span>Rp 8.000</span>
             </div>
+            <div class="order-item" id="voucher-discount-row" style="display:none; border-bottom:none; padding-bottom:0;">
+                <span class="order-item-name">Diskon Voucher</span>
+                <span id="voucher-discount-amount">- Rp 0</span>
+            </div>
             <div class="order-total">
                 <span>Total</span>
                 <span class="total-price" id="total-price-display">Rp {{ "{:,}".format(total).replace(",", ".") }}</span>
+            </div>
+        </div>
+
+        <!-- VOUCHER -->
+        <div class="checkout-card">
+            <h3>Gunakan Voucher</h3>
+            <div class="outlet-options">
+
+                <label class="option-card">
+                    <input
+                        type="radio"
+                        name="voucher"
+                        value=""
+                        checked
+                        data-discount-type=""
+                        data-discount-value="0"
+                        data-max-discount=""
+                    >
+                    <div class="option-content">
+                        <span class="option-title">Tidak pakai voucher</span>
+                    </div>
+                    <i class="fa-solid fa-circle-check check-icon"></i>
+                </label>
+
+                {% for v in vouchers %}
+                <label class="option-card {{ 'voucher-disabled' if v.min_purchase > total else '' }}">
+                    <input
+                        type="radio"
+                        name="voucher"
+                        value="{{ v.user_voucher_id }}"
+                        data-discount-type="{{ v.discount_type }}"
+                        data-discount-value="{{ v.discount_value }}"
+                        data-max-discount="{{ v.max_discount or '' }}"
+                        {{ 'disabled' if v.min_purchase > total else '' }}
+                    >
+                    <div class="option-content">
+                        <span class="option-title">
+                            {{ v.name }}
+                            {% if v.discount_type == 'percent' %}
+                                ({{ v.discount_value }}%)
+                            {% else %}
+                                (Rp {{ "{:,}".format(v.discount_value).replace(",", ".") }})
+                            {% endif %}
+                        </span>
+                        <span class="option-desc">
+                            {% if v.min_purchase > total %}
+                                Min. belanja Rp {{ "{:,}".format(v.min_purchase).replace(",", ".") }}
+                            {% else %}
+                                Kode: {{ v.code }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <i class="fa-solid fa-circle-check check-icon"></i>
+                </label>
+                {% endfor %}
+
+                {% if not vouchers %}
+                <p style="color:#888; font-size:13px; padding:6px 2px;">Belum ada voucher yang tersedia.</p>
+                {% endif %}
+
             </div>
         </div>
 
