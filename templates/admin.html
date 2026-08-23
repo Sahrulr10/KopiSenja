@@ -13,6 +13,13 @@
 
 <div class="admin-wrapper">
 
+    <div class="admin-tabs">
+        <button class="admin-tab-btn active" data-tab="orders">Daftar Pesanan</button>
+        <button class="admin-tab-btn" data-tab="vouchers">Kelola Voucher</button>
+    </div>
+
+    <div class="admin-tab-content active" id="tab-orders">
+
     <h2 class="admin-title">Daftar Pesanan</h2>
 
     {% if orders %}
@@ -123,7 +130,143 @@
     </div>
     {% endif %}
 
+    </div>
+
+    <div class="admin-tab-content" id="tab-vouchers">
+
+        <h2 class="admin-title">Kelola Voucher</h2>
+
+        <!-- FORM TAMBAH VOUCHER -->
+        <div class="order-card voucher-form-card">
+            <form action="/admin/voucher/create" method="POST" class="voucher-form">
+
+                <div class="voucher-form-row">
+                    <div class="voucher-form-field">
+                        <label>Kode Voucher</label>
+                        <input type="text" name="code" placeholder="Contoh: DISKON10" required>
+                    </div>
+                    <div class="voucher-form-field">
+                        <label>Nama Voucher</label>
+                        <input type="text" name="name" placeholder="Contoh: Diskon 10% Min. 50rb" required>
+                    </div>
+                </div>
+
+                <div class="voucher-form-row">
+                    <div class="voucher-form-field">
+                        <label>Jenis Diskon</label>
+                        <select name="discount_type" required>
+                            <option value="percent">Persen (%)</option>
+                            <option value="fixed">Nominal (Rp)</option>
+                        </select>
+                    </div>
+                    <div class="voucher-form-field">
+                        <label>Nilai Diskon</label>
+                        <input type="number" name="discount_value" placeholder="Contoh: 10" min="1" required>
+                    </div>
+                </div>
+
+                <div class="voucher-form-row">
+                    <div class="voucher-form-field">
+                        <label>Maks. Potongan (Rp, opsional)</label>
+                        <input type="number" name="max_discount" placeholder="Kosongkan jika tanpa batas" min="0">
+                    </div>
+                    <div class="voucher-form-field">
+                        <label>Min. Belanja (Rp)</label>
+                        <input type="number" name="min_purchase" placeholder="0" min="0" value="0">
+                    </div>
+                </div>
+
+                <label class="voucher-checkbox-label">
+                    <input type="checkbox" name="auto_assign_new_user">
+                    Otomatis berikan ke setiap pengguna baru yang daftar
+                </label>
+
+                <button type="submit" class="btn-confirm">Tambah Voucher</button>
+
+            </form>
+        </div>
+
+        <!-- DAFTAR VOUCHER -->
+        {% if vouchers %}
+        {% for v in vouchers %}
+        <div class="order-card {{ '' if v.is_active else 'voucher-inactive' }}">
+
+            <div class="order-card-header">
+                <div>
+                    <span class="order-id">{{ v.code }}</span>
+                    <span class="order-user">{{ v.name }}</span>
+                </div>
+                <span class="status-badge {{ 'confirmed' if v.is_active else 'rejected' }}">
+                    {{ 'Aktif' if v.is_active else 'Nonaktif' }}
+                </span>
+            </div>
+
+            <div class="order-card-body">
+                <div class="order-info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Diskon</span>
+                        <span>
+                            {% if v.discount_type == 'percent' %}
+                                {{ v.discount_value }}%
+                            {% else %}
+                                Rp {{ "{:,}".format(v.discount_value).replace(",", ".") }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Maks. Potongan</span>
+                        <span>{{ "Rp " + "{:,}".format(v.max_discount).replace(",", ".") if v.max_discount else "Tanpa batas" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Min. Belanja</span>
+                        <span>Rp {{ "{:,}".format(v.min_purchase).replace(",", ".") }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Auto ke User Baru</span>
+                        <span>{{ 'Ya' if v.auto_assign_new_user else 'Tidak' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-card-footer">
+                <form action="/admin/voucher/broadcast/{{ v.id }}" method="POST" onsubmit="return confirm('Bagikan voucher ini ke semua user yang belum punya?');">
+                    <button type="submit" class="btn-confirm">
+                        <i class="fa-solid fa-share-nodes"></i> Bagikan ke Semua User
+                    </button>
+                </form>
+                <form action="/admin/voucher/toggle/{{ v.id }}" method="POST">
+                    <button type="submit" class="btn-confirm">
+                        {{ 'Nonaktifkan' if v.is_active else 'Aktifkan' }}
+                    </button>
+                </form>
+                <form action="/admin/voucher/delete/{{ v.id }}" method="POST" onsubmit="return confirm('Yakin hapus voucher ini?');">
+                    <button type="submit" class="btn-reject">Hapus</button>
+                </form>
+            </div>
+
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-orders">
+            <p>Belum ada voucher dibuat</p>
+        </div>
+        {% endif %}
+
+    </div>
+
 </div>
+
+<script>
+    document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".admin-tab-content").forEach(c => c.classList.remove("active"));
+
+            btn.classList.add("active");
+            document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
+    });
+</script>
 
 </body>
 </html>

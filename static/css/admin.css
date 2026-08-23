@@ -251,3 +251,101 @@ body {
 .order-card.status-completed {
     opacity: 0.75;
 }
+
+/* TABS */
+.admin-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.admin-tab-btn {
+    background: transparent;
+    border: none;
+    color: #888;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 10px 5px 14px;
+    cursor: pointer;
+    position: relative;
+}
+
+.admin-tab-btn.active {
+    color: #c19a6b;
+}
+
+.admin-tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #c19a6b;
+}
+
+.admin-tab-content {
+    display: none;
+}
+
+.admin-tab-content.active {
+    display: block;
+}
+
+/* VOUCHER FORM */
+.voucher-form-card {
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.voucher-form-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.voucher-form-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.voucher-form-field label {
+    font-size: 12px;
+    color: #999;
+}
+
+.voucher-form-field input,
+.voucher-form-field select {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.05);
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+}
+
+.voucher-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ccc;
+    font-size: 13px;
+    margin-bottom: 15px;
+    cursor: pointer;
+}
+
+.voucher-inactive {
+    opacity: .5;
+}
+
+@media (max-width: 768px) {
+    .voucher-form-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+}

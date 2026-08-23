@@ -505,6 +505,10 @@ def admin():
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM orders ORDER BY created_at DESC")
     orders = cursor.fetchall()
+
+    cursor.execute("SELECT * FROM vouchers ORDER BY created_at DESC")
+    vouchers = cursor.fetchall()
+
     conn.close()
 
     orders_list = []
@@ -524,7 +528,67 @@ def admin():
             "created_at": o["created_at"]
         })
 
-    return render_template("admin.html", orders=orders_list)
+    return render_template("admin.html", orders=orders_list, vouchers=vouchers)
+
+@app.route("/admin/voucher/create", methods=["POST"])
+def admin_voucher_create():
+    if not session.get("is_admin"):
+        return redirect("/dashboard")
+
+    code = request.form.get("code", "").strip().upper()
+    name = request.form.get("name", "").strip()
+    discount_type = request.form.get("discount_type")
+    discount_value = request.form.get("discount_value")
+    max_discount = request.form.get("max_discount") or None
+    min_purchase = request.form.get("min_purchase") or 0
+    auto_assign = "auto_assign_new_user" in request.form
+
+    if not code or not name or discount_type not in ("percent", "fixed") or not discount_value:
+        return redirect("/admin")
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO vouchers (code, name, discount_type, discount_value, max_discount, min_purchase, auto_assign_new_user, is_active)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE)
+        ON CONFLICT (code) DO NOTHING
+    """, (
+        code, name, discount_type, int(discount_value),
+        int(max_discount) if max_discount else None,
+        int(min_purchase), auto_assign
+    ))
+    conn.commit()
+    conn.close()
+
+    return redirect("/admin")
+
+
+@app.route("/admin/voucher/toggle/<int:voucher_id>", methods=["POST"])
+def admin_voucher_toggle(voucher_id):
+    if not session.get("is_admin"):
+        return redirect("/dashboard")
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("UPDATE vouchers SET is_active = NOT is_active WHERE id = %s", (voucher_id,))
+    conn.commit()
+    conn.close()
+
+    return redirect("/admin")
+
+
+@app.route("/admin/voucher/delete/<int:voucher_id>", methods=["POST"])
+def admin_voucher_delete(voucher_id):
+    if not session.get("is_admin"):
+        return redirect("/dashboard")
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM vouchers WHERE id = %s", (voucher_id,))
+    conn.commit()
+    conn.close()
+
+    return redirect("/admin")
 
 @app.route("/admin/confirm/<int:order_id>", methods=["POST"])
 def admin_confirm(order_id):
@@ -565,6 +629,27 @@ def admin_complete(order_id):
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("UPDATE orders SET status='completed' WHERE id=%s", (order_id,))
+    conn.commit()
+    conn.close()
+
+    return redirect("/admin")
+
+@app.route("/admin/voucher/broadcast/<int:voucher_id>", methods=["POST"])
+def admin_voucher_broadcast(voucher_id):
+    if not session.get("is_admin"):
+        return redirect("/dashboard")
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO user_vouchers (user_id, voucher_id, status)
+        SELECT u.id, %s, 'unused'
+        FROM users u
+        WHERE NOT EXISTS (
+            SELECT 1 FROM user_vouchers uv
+            WHERE uv.user_id = u.id AND uv.voucher_id = %s
+        )
+    """, (voucher_id, voucher_id))
     conn.commit()
     conn.close()
 
