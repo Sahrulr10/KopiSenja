@@ -169,8 +169,8 @@ def init_db():
         ("INVITE_FRIEND", "Ajak Teman", "Ajak temanmu daftar di Kopi Senja pakai kode referralmu.", "unlimited", quest_voucher_ids["QUEST_INVITE20"], None),
         ("BUY_5_WEEK", "Belanja Rutin", "Selesaikan 5 pesanan terpisah dalam satu minggu.", "weekly", quest_voucher_ids["QUEST_BUY5_15"], None),
         ("BUY_ALL_CATEGORY", "Coba Semua Menu", "Pesan minimal 1 minuman dan 1 snack dalam satu pesanan.", "weekly", quest_voucher_ids["QUEST_CATEGORY10K"], None),
-        ("WATCH_VIDEO", "Tonton Video", "Tonton video perkenalan Kopi Senja sampai selesai.", "once", quest_voucher_ids["QUEST_VIDEO5K"], "/static/video/kopisenja-promo.mp4"),
-        ("SHARE_VIDEO", "Bagikan Video", "Bagikan video Kopi Senja ke media sosialmu.", "once", quest_voucher_ids["QUEST_SHARE5K"], "/static/video/kopisenja-promo.mp4"),
+        ("WATCH_VIDEO", "Tonton Video", "Tonton video perkenalan Kopi Senja sampai selesai.", "once", quest_voucher_ids["QUEST_VIDEO5K"], "/video/kopisenja-promo.mp4"),
+        ("SHARE_VIDEO", "Bagikan Video", "Bagikan video Kopi Senja ke media sosialmu.", "once", quest_voucher_ids["QUEST_SHARE5K"], "/video/kopisenja-promo.mp4"),
     ]
 
     for code, title, desc, period_type, voucher_id, video_url in quest_defs:
@@ -737,6 +737,15 @@ def admin():
     cursor.execute("SELECT * FROM vouchers ORDER BY created_at DESC")
     vouchers = cursor.fetchall()
 
+    cursor.execute("""
+        SELECT q.id, q.code, q.title, q.description, q.is_active AS quest_active,
+               v.id AS voucher_id, v.discount_type, v.discount_value, v.max_discount, v.min_purchase
+        FROM quests q
+        JOIN vouchers v ON v.id = q.reward_voucher_id
+        ORDER BY q.id
+    """)
+    quests_admin = cursor.fetchall()
+
     conn.close()
 
     orders_list = []
@@ -756,7 +765,7 @@ def admin():
             "created_at": o["created_at"]
         })
 
-    return render_template("admin.html", orders=orders_list, vouchers=vouchers)
+        return render_template("admin.html", orders=orders_list, vouchers=vouchers, quests_admin=quests_admin)
 
 @app.route("/admin/voucher/create", methods=["POST"])
 def admin_voucher_create():
@@ -878,6 +887,52 @@ def admin_voucher_broadcast(voucher_id):
             WHERE uv.user_id = u.id AND uv.voucher_id = %s
         )
     """, (voucher_id, voucher_id))
+    conn.commit()
+    conn.close()
+
+    return redirect("/admin")
+
+@app.route("/admin/quest/update/<int:quest_id>", methods=["POST"])
+def admin_quest_update(quest_id):
+    if not session.get("is_admin"):
+        return redirect("/dashboard")
+
+    discount_type = request.form.get("discount_type")
+    discount_value = request.form.get("discount_value")
+    max_discount = request.form.get("max_discount") or None
+    min_purchase = request.form.get("min_purchase") or 0
+
+    if discount_type not in ("percent", "fixed") or not discount_value:
+        return redirect("/admin")
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT reward_voucher_id FROM quests WHERE id = %s", (quest_id,))
+    q = cursor.fetchone()
+
+    if q:
+        cursor.execute("""
+            UPDATE vouchers SET discount_type = %s, discount_value = %s, max_discount = %s, min_purchase = %s
+            WHERE id = %s
+        """, (
+            discount_type, int(discount_value),
+            int(max_discount) if max_discount else None,
+            int(min_purchase), q["reward_voucher_id"]
+        ))
+        conn.commit()
+
+    conn.close()
+    return redirect("/admin")
+
+
+@app.route("/admin/quest/toggle/<int:quest_id>", methods=["POST"])
+def admin_quest_toggle(quest_id):
+    if not session.get("is_admin"):
+        return redirect("/dashboard")
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("UPDATE quests SET is_active = NOT is_active WHERE id = %s", (quest_id,))
     conn.commit()
     conn.close()
 

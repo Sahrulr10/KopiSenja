@@ -16,6 +16,7 @@
     <div class="admin-tabs">
         <button class="admin-tab-btn active" data-tab="orders">Daftar Pesanan</button>
         <button class="admin-tab-btn" data-tab="vouchers">Kelola Voucher</button>
+        <button class="admin-tab-btn" data-tab="quests">Kelola Quest</button>
     </div>
 
     <div class="admin-tab-content active" id="tab-orders">
@@ -251,6 +252,71 @@
             <p>Belum ada voucher dibuat</p>
         </div>
         {% endif %}
+
+    </div>
+
+    <div class="admin-tab-content" id="tab-quests">
+
+        <h2 class="admin-title">Kelola Quest</h2>
+
+        {% for q in quests_admin %}
+        <div class="order-card {{ '' if q.quest_active else 'voucher-inactive' }}">
+
+            <div class="order-card-header">
+                <div>
+                    <span class="order-id">{{ q.code }}</span>
+                    <span class="order-user">{{ q.title }}</span>
+                </div>
+                <span class="status-badge {{ 'confirmed' if q.quest_active else 'rejected' }}">
+                    {{ 'Aktif' if q.quest_active else 'Nonaktif' }}
+                </span>
+            </div>
+
+            <div class="order-card-body">
+                <p style="color:#999; font-size:13px; margin-bottom:14px;">{{ q.description }}</p>
+
+                <form action="/admin/quest/update/{{ q.id }}" method="POST" class="voucher-form">
+
+                    <div class="voucher-form-row">
+                        <div class="voucher-form-field">
+                            <label>Jenis Diskon</label>
+                            <select name="discount_type" required>
+                                <option value="percent" {{ 'selected' if q.discount_type == 'percent' else '' }}>Persen (%)</option>
+                                <option value="fixed" {{ 'selected' if q.discount_type == 'fixed' else '' }}>Nominal (Rp)</option>
+                            </select>
+                        </div>
+                        <div class="voucher-form-field">
+                            <label>Nilai Diskon</label>
+                            <input type="number" name="discount_value" value="{{ q.discount_value }}" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="voucher-form-row">
+                        <div class="voucher-form-field">
+                            <label>Maks. Potongan (Rp, opsional)</label>
+                            <input type="number" name="max_discount" value="{{ q.max_discount or '' }}" placeholder="Kosongkan jika tanpa batas" min="0">
+                        </div>
+                        <div class="voucher-form-field">
+                            <label>Min. Belanja (Rp)</label>
+                            <input type="number" name="min_purchase" value="{{ q.min_purchase }}" min="0">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-confirm">Simpan Reward</button>
+
+                </form>
+            </div>
+
+            <div class="order-card-footer">
+                <form action="/admin/quest/toggle/{{ q.id }}" method="POST" style="width:100%;">
+                    <button type="submit" class="btn-confirm" style="width:100%;">
+                        {{ 'Nonaktifkan Quest' if q.quest_active else 'Aktifkan Quest' }}
+                    </button>
+                </form>
+            </div>
+
+        </div>
+        {% endfor %}
 
     </div>
 
