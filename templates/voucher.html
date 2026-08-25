@@ -20,47 +20,184 @@
         <h2>My Voucher</h2>
     </div>
 
-    {% if vouchers %}
-        {% for v in vouchers %}
-        <div class="voucher-card {{ 'voucher-used' if v.status == 'used' else '' }}">
+    <div class="voucher-page-columns">
 
-            <div class="voucher-card-left">
-                <span class="voucher-discount">
-                    {% if v.discount_type == 'percent' %}
-                        {{ v.discount_value }}%
-                    {% else %}
-                        Rp {{ "{:,}".format(v.discount_value).replace(",", ".") }}
-                    {% endif %}
-                </span>
-                <span class="voucher-off-label">OFF</span>
+        <!-- KIRI: QUEST -->
+        <div class="quest-panel">
+
+            <h3 class="panel-title">Quest</h3>
+
+            <!-- QUEST: AJAK TEMAN -->
+            <div class="quest-card">
+                <div class="quest-card-icon"><i class="fa-solid fa-user-plus"></i></div>
+                <div class="quest-card-body">
+                    <span class="quest-card-title">Ajak Teman</span>
+                    <span class="quest-card-desc">Ajak temanmu daftar, dapat voucher tiap 1 teman berhasil gabung.</span>
+                    <div class="quest-referral-box">
+                        <input type="text" readonly id="referral-link-input" value="{{ request.host_url }}dashboard?ref={{ quests.referral_code }}">
+                        <button type="button" id="copy-referral-btn"><i class="fa-solid fa-copy"></i></button>
+                    </div>
+                    <span class="quest-card-badge">{{ quests.invite_count }} teman diundang</span>
+                </div>
             </div>
 
-            <div class="voucher-card-right">
-                <div class="voucher-card-top">
-                    <span class="voucher-name">{{ v.name }}</span>
-                    <span class="voucher-status-badge {{ v.status }}">
-                        {{ 'Terpakai' if v.status == 'used' else 'Tersedia' }}
+            <!-- QUEST: BELANJA RUTIN -->
+            <div class="quest-card">
+                <div class="quest-card-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+                <div class="quest-card-body">
+                    <span class="quest-card-title">Belanja Rutin</span>
+                    <span class="quest-card-desc">Selesaikan 5 pesanan terpisah dalam minggu ini.</span>
+                    <div class="quest-progress-track">
+                        <div class="quest-progress-fill" style="width: {{ (quests.buy5_count / 5 * 100) if quests.buy5_count < 5 else 100 }}%;"></div>
+                    </div>
+                    <span class="quest-card-badge {{ 'quest-done' if quests.buy5_completed else '' }}">
+                        {{ quests.buy5_count }}/5 pesanan {{ '· Selesai!' if quests.buy5_completed else '' }}
                     </span>
                 </div>
-                <span class="voucher-code">Kode: {{ v.code }}</span>
-                {% if v.min_purchase and v.min_purchase > 0 %}
-                <span class="voucher-condition">Min. belanja Rp {{ "{:,}".format(v.min_purchase).replace(",", ".") }}</span>
-                {% endif %}
-                {% if v.max_discount %}
-                <span class="voucher-condition">Maks. potongan Rp {{ "{:,}".format(v.max_discount).replace(",", ".") }}</span>
-                {% endif %}
+            </div>
+
+            <!-- QUEST: COBA SEMUA MENU -->
+            <div class="quest-card">
+                <div class="quest-card-icon"><i class="fa-solid fa-mug-hot"></i></div>
+                <div class="quest-card-body">
+                    <span class="quest-card-title">Coba Semua Menu</span>
+                    <span class="quest-card-desc">Pesan minimal 1 minuman & 1 snack dalam satu pesanan.</span>
+                    <span class="quest-card-badge {{ 'quest-done' if quests.category_completed else '' }}">
+                        {{ 'Selesai minggu ini!' if quests.category_completed else 'Belum selesai' }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- QUEST: VIDEO -->
+            <div class="quest-card">
+                <div class="quest-card-icon"><i class="fa-solid fa-circle-play"></i></div>
+                <div class="quest-card-body">
+                    <span class="quest-card-title">Tonton & Bagikan Video</span>
+                    <span class="quest-card-desc">Tonton video Kopi Senja sampai selesai, lalu bagikan untuk dapat 2 voucher.</span>
+                    <div class="quest-video-status">
+                        <span class="{{ 'quest-done' if quests.watch_completed else '' }}"><i class="fa-solid {{ 'fa-circle-check' if quests.watch_completed else 'fa-circle' }}"></i> Ditonton</span>
+                        <span class="{{ 'quest-done' if quests.share_completed else '' }}"><i class="fa-solid {{ 'fa-circle-check' if quests.share_completed else 'fa-circle' }}"></i> Dibagikan</span>
+                    </div>
+                    {% if not quests.watch_completed or not quests.share_completed %}
+                    <div class="quest-video-btn-group">
+                        <button type="button" class="quest-video-open-btn" id="open-quest-video-btn" data-video-url="{{ quests.video_url }}">
+                            Buka Video
+                        </button>
+                        <button type="button" class="quest-video-share-btn-outside" id="quest-share-video-btn" data-video-url="{{ quests.video_url }}" {{ 'disabled' if not quests.watch_completed else '' }}>
+                            <i class="fa-solid fa-share-nodes"></i> Bagikan
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
             </div>
 
         </div>
-        {% endfor %}
-    {% else %}
-        <div class="voucher-empty">
-            <i class="fa-solid fa-ticket"></i>
-            <p>Belum ada voucher</p>
+
+        <!-- KANAN: MY VOUCHER -->
+        <div class="voucher-panel">
+
+            <h3 class="panel-title">My Voucher</h3>
+
+            {% if vouchers %}
+                {% for v in vouchers %}
+                <div class="voucher-card {{ 'voucher-used' if v.status == 'used' else '' }}">
+                    <div class="voucher-card-left">
+                        <span class="voucher-discount">
+                            {% if v.discount_type == 'percent' %}
+                                {{ v.discount_value }}%
+                            {% else %}
+                                Rp {{ "{:,}".format(v.discount_value).replace(",", ".") }}
+                            {% endif %}
+                        </span>
+                        <span class="voucher-off-label">OFF</span>
+                    </div>
+                    <div class="voucher-card-right">
+                        <div class="voucher-card-top">
+                            <span class="voucher-name">{{ v.name }}</span>
+                            <span class="voucher-status-badge {{ v.status }}">
+                                {{ 'Terpakai' if v.status == 'used' else 'Tersedia' }}
+                            </span>
+                        </div>
+                        <span class="voucher-code">Kode: {{ v.code }}</span>
+                        {% if v.min_purchase and v.min_purchase > 0 %}
+                        <span class="voucher-condition">Min. belanja Rp {{ "{:,}".format(v.min_purchase).replace(",", ".") }}</span>
+                        {% endif %}
+                        {% if v.max_discount %}
+                        <span class="voucher-condition">Maks. potongan Rp {{ "{:,}".format(v.max_discount).replace(",", ".") }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="voucher-empty">
+                    <i class="fa-solid fa-ticket"></i>
+                    <p>Belum ada voucher</p>
+                </div>
+            {% endif %}
+
         </div>
-    {% endif %}
+
+    </div>
 
 </div>
+
+<!-- VIDEO QUEST MODAL -->
+<div class="video-quest-overlay" id="video-quest-overlay">
+    <div class="video-quest-box">
+
+        <div class="video-quest-header">
+            <h3>Tonton Video Kopi Senja</h3>
+            <button class="video-quest-close" id="video-quest-close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="video-quest-player-wrapper">
+            <video id="video-quest-player" playsinline></video>
+        </div>
+
+        <div class="video-quest-progress-track">
+            <div class="video-quest-progress-fill" id="video-quest-progress-fill"></div>
+        </div>
+
+        <div class="video-quest-controls">
+            <button class="video-quest-btn" id="video-quest-rewind">
+                <i class="fa-solid fa-rotate-left"></i> 5s
+            </button>
+            <button class="video-quest-btn video-quest-btn-play" id="video-quest-playpause">
+                <i class="fa-solid fa-play"></i>
+            </button>
+            <button class="video-quest-btn" id="video-quest-skip">
+                5s <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/videoQuest.js') }}"></script>
+<script>
+    const openQuestVideoBtn = document.getElementById("open-quest-video-btn");
+    if (openQuestVideoBtn) {
+        openQuestVideoBtn.addEventListener("click", () => {
+            openVideoQuestModal(openQuestVideoBtn.dataset.videoUrl);
+        });
+    }
+
+    const copyReferralBtn = document.getElementById("copy-referral-btn");
+    if (copyReferralBtn) {
+        copyReferralBtn.addEventListener("click", () => {
+            const input = document.getElementById("referral-link-input");
+            input.select();
+            navigator.clipboard.writeText(input.value).then(() => {
+                copyReferralBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                setTimeout(() => {
+                    copyReferralBtn.innerHTML = '<i class="fa-solid fa-copy"></i>';
+                }, 1500);
+            });
+        });
+    }
+</script>
 
 </body>
 </html>

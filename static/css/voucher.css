@@ -153,3 +153,208 @@ body {
     margin-bottom: 16px;
     display: block;
 }
+
+.voucher-page-wrapper {
+    max-width: 1100px;
+}
+
+.voucher-page-columns {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.quest-panel,
+.voucher-panel {
+    flex: 1;
+    min-width: 0;
+}
+
+.panel-title {
+    color: #c19a6b;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+/* QUEST CARD */
+.quest-card {
+    display: flex;
+    gap: 14px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(193,154,107,.15);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.quest-card-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: rgba(193,154,107,.15);
+    color: #c19a6b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.quest-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.quest-card-title {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.quest-card-desc {
+    color: #999;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.quest-card-badge {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    background: rgba(255,255,255,.06);
+    padding: 4px 10px;
+    border-radius: 30px;
+    margin-top: 4px;
+}
+
+.quest-card-badge.quest-done {
+    color: #2ecc71;
+    background: rgba(46,204,113,.12);
+}
+
+.quest-progress-track {
+    height: 6px;
+    background: rgba(255,255,255,.08);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.quest-progress-fill {
+    height: 100%;
+    background: #c19a6b;
+    transition: width .3s ease;
+}
+
+.quest-referral-box {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.quest-referral-box input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #ccc;
+    font-size: 11px;
+    font-family: 'Poppins', sans-serif;
+}
+
+.quest-referral-box button {
+    background: #c19a6b;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    width: 34px;
+    cursor: pointer;
+    transition: .25s;
+    flex-shrink: 0;
+}
+
+.quest-referral-box button:hover {
+    background: white;
+    color: #16100c;
+}
+
+.quest-video-status {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+}
+
+.quest-video-status .quest-done {
+    color: #2ecc71;
+}
+
+.quest-video-open-btn {
+    align-self: flex-start;
+    margin-top: 6px;
+    background: #c19a6b;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    transition: .25s;
+}
+
+.quest-video-open-btn:hover {
+    background: white;
+    color: #16100c;
+}
+
+@media (max-width: 768px) {
+    .voucher-page-columns {
+        flex-direction: column;
+    }
+}
+
+.quest-video-btn-group {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.quest-video-open-btn,
+.quest-video-share-btn-outside {
+    background: #c19a6b;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    transition: .25s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quest-video-open-btn:hover,
+.quest-video-share-btn-outside:hover:not(:disabled) {
+    background: white;
+    color: #16100c;
+}
+
+.quest-video-share-btn-outside:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    background: rgba(255,255,255,.08);
+    color: #888;
+}

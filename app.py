@@ -6,6 +6,8 @@ import psycopg2
 import psycopg2.extras
 import json
 import os
+from datetime import datetime
+import secrets
 
 load_dotenv()
 
@@ -110,6 +112,81 @@ def init_db():
         ON CONFLICT (code) DO NOTHING
     """)
 
+        # --- QUEST SYSTEM ---
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS quests (
+        id SERIAL PRIMARY KEY,
+        code TEXT UNIQUE NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        period_type TEXT NOT NULL DEFAULT 'once',
+        reward_voucher_id INTEGER REFERENCES vouchers(id),
+        video_url TEXT,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS user_quest_progress (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        quest_id INTEGER NOT NULL,
+        period_key TEXT NOT NULL,
+        progress_count INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'in_progress',
+        completed_at TIMESTAMP,
+        reward_user_voucher_id INTEGER,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(user_id, quest_id, period_key)
+    )
+    """)
+
+    cursor.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code TEXT")
+    cursor.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by INTEGER")
+
+    # Seed voucher reward khusus tiap quest
+    quest_vouchers = [
+        ("QUEST_INVITE20", "Voucher Ajak Teman 20%", "percent", 20, 20000, 0),
+        ("QUEST_BUY5_15", "Voucher Belanja Rutin 15%", "percent", 15, 15000, 0),
+        ("QUEST_CATEGORY10K", "Voucher Coba Semua Menu", "fixed", 10000, None, 0),
+        ("QUEST_VIDEO5K", "Voucher Nonton Video", "fixed", 5000, None, 0),
+        ("QUEST_SHARE5K", "Voucher Share Video", "fixed", 5000, None, 0),
+    ]
+
+    quest_voucher_ids = {}
+    for code, name, dtype, dval, maxd, minp in quest_vouchers:
+        cursor.execute("""
+            INSERT INTO vouchers (code, name, discount_type, discount_value, max_discount, min_purchase, auto_assign_new_user, is_active)
+            VALUES (%s, %s, %s, %s, %s, %s, FALSE, TRUE)
+            ON CONFLICT (code) DO UPDATE SET code = EXCLUDED.code
+            RETURNING id
+        """, (code, name, dtype, dval, maxd, minp))
+        quest_voucher_ids[code] = cursor.fetchone()["id"]
+
+    # Seed 5 quest
+    quest_defs = [
+        ("INVITE_FRIEND", "Ajak Teman", "Ajak temanmu daftar di Kopi Senja pakai kode referralmu.", "unlimited", quest_voucher_ids["QUEST_INVITE20"], None),
+        ("BUY_5_WEEK", "Belanja Rutin", "Selesaikan 5 pesanan terpisah dalam satu minggu.", "weekly", quest_voucher_ids["QUEST_BUY5_15"], None),
+        ("BUY_ALL_CATEGORY", "Coba Semua Menu", "Pesan minimal 1 minuman dan 1 snack dalam satu pesanan.", "weekly", quest_voucher_ids["QUEST_CATEGORY10K"], None),
+        ("WATCH_VIDEO", "Tonton Video", "Tonton video perkenalan Kopi Senja sampai selesai.", "once", quest_voucher_ids["QUEST_VIDEO5K"], "/static/video/kopisenja-promo.mp4"),
+        ("SHARE_VIDEO", "Bagikan Video", "Bagikan video Kopi Senja ke media sosialmu.", "once", quest_voucher_ids["QUEST_SHARE5K"], "/static/video/kopisenja-promo.mp4"),
+    ]
+
+    for code, title, desc, period_type, voucher_id, video_url in quest_defs:
+        cursor.execute("""
+            INSERT INTO quests (code, title, description, period_type, reward_voucher_id, video_url, is_active)
+            VALUES (%s, %s, %s, %s, %s, %s, TRUE)
+            ON CONFLICT (code) DO UPDATE SET code = EXCLUDED.code
+        """, (code, title, desc, period_type, voucher_id, video_url))
+
+    # Backfill kode referral untuk user lama yang belum punya
+    cursor.execute("SELECT id FROM users WHERE referral_code IS NULL")
+    users_without_ref = cursor.fetchall()
+    for u in users_without_ref:
+        ref_code = f"KSJ{u['id']:04d}{secrets.token_hex(2).upper()}"
+        cursor.execute("UPDATE users SET referral_code = %s WHERE id = %s", (ref_code, u["id"]))
+
     conn.commit()
     cursor.close()
     conn.close()
@@ -123,6 +200,92 @@ def assign_welcome_vouchers(cursor, user_id):
             "INSERT INTO user_vouchers (user_id, voucher_id, status) VALUES (%s, %s, 'unused')",
             (user_id, v["id"])
         )
+
+def grant_quest_reward(cursor, user_id, quest_code, period_key="lifetime"):
+    cursor.execute("SELECT id, reward_voucher_id FROM quests WHERE code = %s AND is_active = TRUE", (quest_code,))
+    quest = cursor.fetchone()
+    if not quest:
+        return
+
+    cursor.execute("""
+        SELECT id, status FROM user_quest_progress
+        WHERE user_id = %s AND quest_id = %s AND period_key = %s
+    """, (user_id, quest["id"], period_key))
+    existing = cursor.fetchone()
+
+    if existing and existing["status"] == "completed":
+        return
+
+    cursor.execute("""
+        INSERT INTO user_vouchers (user_id, voucher_id, status)
+        VALUES (%s, %s, 'unused')
+        RETURNING id
+    """, (user_id, quest["reward_voucher_id"]))
+    new_voucher = cursor.fetchone()["id"]
+
+    if existing:
+        cursor.execute("""
+            UPDATE user_quest_progress
+            SET status = 'completed', completed_at = CURRENT_TIMESTAMP, reward_user_voucher_id = %s
+            WHERE id = %s
+        """, (new_voucher, existing["id"]))
+    else:
+        cursor.execute("""
+            INSERT INTO user_quest_progress (user_id, quest_id, period_key, status, completed_at, reward_user_voucher_id)
+            VALUES (%s, %s, %s, 'completed', CURRENT_TIMESTAMP, %s)
+        """, (user_id, quest["id"], period_key, new_voucher))
+
+def get_week_key(dt=None):
+    dt = dt or datetime.now()
+    year, week, _ = dt.isocalendar()
+    return f"{year}-W{week:02d}"
+
+
+def check_shopping_quests(cursor, user_id, cart):
+    week_key = get_week_key()
+
+    # --- QUEST: BUY_5_WEEK (5 pesanan terpisah dalam satu minggu kalender) ---
+    cursor.execute("SELECT id FROM quests WHERE code = 'BUY_5_WEEK' AND is_active = TRUE")
+    quest_buy5 = cursor.fetchone()
+
+    if quest_buy5:
+        cursor.execute("""
+            SELECT id, progress_count, status FROM user_quest_progress
+            WHERE user_id = %s AND quest_id = %s AND period_key = %s
+        """, (user_id, quest_buy5["id"], week_key))
+        progress = cursor.fetchone()
+
+        if not progress:
+            cursor.execute("""
+                INSERT INTO user_quest_progress (user_id, quest_id, period_key, progress_count, status)
+                VALUES (%s, %s, %s, 1, 'in_progress')
+            """, (user_id, quest_buy5["id"], week_key))
+        elif progress["status"] != "completed":
+            new_count = progress["progress_count"] + 1
+
+            if new_count >= 5:
+                cursor.execute("""
+                    INSERT INTO user_vouchers (user_id, voucher_id, status)
+                    VALUES (%s, (SELECT reward_voucher_id FROM quests WHERE id = %s), 'unused')
+                    RETURNING id
+                """, (user_id, quest_buy5["id"]))
+                new_voucher = cursor.fetchone()["id"]
+
+                cursor.execute("""
+                    UPDATE user_quest_progress
+                    SET progress_count = %s, status = 'completed', completed_at = CURRENT_TIMESTAMP, reward_user_voucher_id = %s
+                    WHERE id = %s
+                """, (new_count, new_voucher, progress["id"]))
+            else:
+                cursor.execute("""
+                    UPDATE user_quest_progress SET progress_count = %s WHERE id = %s
+                """, (new_count, progress["id"]))
+
+    # --- QUEST: BUY_ALL_CATEGORY (drink + snack dalam 1 pesanan yang sama) ---
+    categories_in_cart = set(item.get("category") for item in cart)
+
+    if "drink" in categories_in_cart and "snack" in categories_in_cart:
+        grant_quest_reward(cursor, user_id, "BUY_ALL_CATEGORY", period_key=week_key)
 
 def compute_cart_subtotal(cart):
     return sum(item["final_price"] * item["qty"] for item in cart)
@@ -143,6 +306,7 @@ def register():
         username = request.form["username"]
         email = request.form["email"]
         password = request.form["password"]
+        ref_code = request.form.get("ref_code", "").strip().upper() or None
 
         conn = get_db()
         cursor = conn.cursor()
@@ -154,15 +318,29 @@ def register():
             conn.close()
             return render_template("dashboard.html", register_error="Email sudah terdaftar.")
 
+        referred_by_id = None
+        if ref_code:
+            cursor.execute("SELECT id FROM users WHERE referral_code = %s", (ref_code,))
+            referrer = cursor.fetchone()
+            if referrer:
+                referred_by_id = referrer["id"]
+
         hashed_password = generate_password_hash(password)
+        new_referral_code = f"KSJ{secrets.token_hex(4).upper()}"
+
         cursor.execute(
-            "INSERT INTO users (username, email, password) VALUES (%s, %s, %s) RETURNING id",
-            (username, email, hashed_password)
+            "INSERT INTO users (username, email, password, referral_code, referred_by) VALUES (%s, %s, %s, %s, %s) RETURNING id",
+            (username, email, hashed_password, new_referral_code, referred_by_id)
         )
         new_id = cursor.fetchone()["id"]
         conn.commit()
 
         assign_welcome_vouchers(cursor, new_id)
+
+        if referred_by_id:
+            grant_quest_reward(cursor, referred_by_id, "INVITE_FRIEND", period_key=f"invite-{new_id}")
+            grant_quest_reward(cursor, new_id, "INVITE_FRIEND", period_key=f"invited-{new_id}")
+
         conn.commit()
 
         cursor.execute("SELECT * FROM users WHERE id=%s", (new_id,))
@@ -319,6 +497,7 @@ def voucher_page():
 
     conn = get_db()
     cursor = conn.cursor()
+
     cursor.execute("""
         SELECT uv.id AS user_voucher_id, uv.status, uv.used_at,
                v.code, v.name, v.discount_type, v.discount_value, v.max_discount, v.min_purchase
@@ -328,9 +507,56 @@ def voucher_page():
         ORDER BY uv.assigned_at DESC
     """, (session["user_id"],))
     vouchers = cursor.fetchall()
+
+    cursor.execute("SELECT referral_code FROM users WHERE id = %s", (session["user_id"],))
+    referral_code = cursor.fetchone()["referral_code"]
+
+    cursor.execute("SELECT COUNT(*) AS cnt FROM users WHERE referred_by = %s", (session["user_id"],))
+    invite_count = cursor.fetchone()["cnt"]
+
+    week_key = get_week_key()
+
+    cursor.execute("""
+        SELECT uqp.progress_count, uqp.status
+        FROM user_quest_progress uqp
+        JOIN quests q ON q.id = uqp.quest_id
+        WHERE uqp.user_id = %s AND q.code = 'BUY_5_WEEK' AND uqp.period_key = %s
+    """, (session["user_id"], week_key))
+    buy5 = cursor.fetchone()
+
+    cursor.execute("""
+        SELECT uqp.status
+        FROM user_quest_progress uqp
+        JOIN quests q ON q.id = uqp.quest_id
+        WHERE uqp.user_id = %s AND q.code = 'BUY_ALL_CATEGORY' AND uqp.period_key = %s
+    """, (session["user_id"], week_key))
+    category = cursor.fetchone()
+
+    cursor.execute("""
+        SELECT q.code, uqp.status
+        FROM user_quest_progress uqp
+        JOIN quests q ON q.id = uqp.quest_id
+        WHERE uqp.user_id = %s AND q.code IN ('WATCH_VIDEO','SHARE_VIDEO') AND uqp.period_key = 'lifetime'
+    """, (session["user_id"],))
+    video_status = {row["code"]: row["status"] for row in cursor.fetchall()}
+
+    cursor.execute("SELECT video_url FROM quests WHERE code = 'WATCH_VIDEO'")
+    video_url_row = cursor.fetchone()
+
     conn.close()
 
-    return render_template("voucher.html", vouchers=vouchers)
+    quests = {
+        "referral_code": referral_code,
+        "invite_count": invite_count,
+        "buy5_count": buy5["progress_count"] if buy5 else 0,
+        "buy5_completed": buy5["status"] == "completed" if buy5 else False,
+        "category_completed": category["status"] == "completed" if category else False,
+        "watch_completed": video_status.get("WATCH_VIDEO") == "completed",
+        "share_completed": video_status.get("SHARE_VIDEO") == "completed",
+        "video_url": video_url_row["video_url"] if video_url_row else None
+    }
+
+    return render_template("voucher.html", vouchers=vouchers, quests=quests)
 
 @app.route("/settings")
 def settings():
@@ -449,6 +675,8 @@ def order():
             UPDATE user_vouchers SET status = 'used', used_at = CURRENT_TIMESTAMP, order_id = %s
             WHERE id = %s
         """, (order_id, voucher_id_to_mark))
+
+    check_shopping_quests(cursor, session["user_id"], cart)
 
     conn.commit()
     conn.close()
@@ -654,6 +882,33 @@ def admin_voucher_broadcast(voucher_id):
     conn.close()
 
     return redirect("/admin")
+
+@app.route("/api/quest/video-complete", methods=["POST"])
+def api_quest_video_complete():
+    if "user" not in session:
+        return jsonify({"error": "unauthorized"}), 401
+
+    conn = get_db()
+    cursor = conn.cursor()
+    grant_quest_reward(cursor, session["user_id"], "WATCH_VIDEO", period_key="lifetime")
+    conn.commit()
+    conn.close()
+
+    return jsonify({"success": True})
+
+
+@app.route("/api/quest/share-video", methods=["POST"])
+def api_quest_share_video():
+    if "user" not in session:
+        return jsonify({"error": "unauthorized"}), 401
+
+    conn = get_db()
+    cursor = conn.cursor()
+    grant_quest_reward(cursor, session["user_id"], "SHARE_VIDEO", period_key="lifetime")
+    conn.commit()
+    conn.close()
+
+    return jsonify({"success": True})
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0")

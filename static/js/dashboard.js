@@ -20,3 +20,20 @@ document.querySelectorAll('.store-dropdown-item').forEach(item => {
         }
     });
 });
+
+// Tangkap kode referral dari URL (?ref=KODE) dan simpan ke form register
+const urlParams = new URLSearchParams(window.location.search);
+const refCode = urlParams.get("ref");
+
+if (refCode) {
+    const refInput = document.getElementById("ref-code-input");
+    if (refInput) {
+        refInput.value = refCode;
+    }
+
+    // Otomatis buka modal register kalau ada kode referral di URL
+    const registerModal = document.getElementById("register-modal");
+    if (registerModal) {
+        registerModal.classList.add("show");
+    }
+}
