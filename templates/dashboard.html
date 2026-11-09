@@ -271,6 +271,28 @@
 
     </div>
 
+    <div class="menu-section-title">
+        <div class="menu-section-line"></div>
+        <span class="menu-section-label">Menu Baru</span>
+        <div class="menu-section-line"></div>
+    </div>
+
+    <div class="new-feature">
+        <div class="new-feature-glow"></div>
+
+        <div class="new-feature-img">
+            <img src="{{ url_for('static', filename='img/redvelvet.png') }}" alt="Red Velvet">
+        </div>
+
+        <div class="new-feature-info">
+            <span class="badge badge-new badge-inline">NEW</span>
+            <h3>Red Velvet</h3>
+            <p>Perpaduan unik dengan aroma vanila dan sentuhan cokelat ringan. Hadir sebagai menu terbaru Kopi Senja.</p>
+            <span class="price">Rp 32.000</span>
+            <button class="add-cart" data-name="RedVelvet" data-price="32000" data-category="drink">Tambah ke Keranjang</button>
+        </div>
+    </div>
+
     <div class="menu-section-title" id="coffee">
         <div class="menu-section-line"></div>
         <span class="menu-section-label">Coffee Menu</span>
@@ -677,6 +699,94 @@
     <span id="notif-message"></span>
 </div>
 
+<!-- MASKOT SENJA -->
+<div class="senja-mascot" id="senja-mascot">
+    <div class="mascot-bubble" id="mascot-bubble"></div>
+
+    <span class="mascot-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
+
+    <div class="mascot-float">
+        <button type="button" class="mascot-btn" aria-label="Senja, maskot Kopi Senja">
+            <svg class="mascot-svg" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <radialGradient id="ms-body" cx="38%" cy="32%" r="75%">
+                        <stop offset="0%" stop-color="#ffe9a8"/>
+                        <stop offset="55%" stop-color="#ffb347"/>
+                        <stop offset="100%" stop-color="#f0782e"/>
+                    </radialGradient>
+                    <radialGradient id="ms-glow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffb347" stop-opacity=".55"/>
+                        <stop offset="100%" stop-color="#ffb347" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- cahaya -->
+                <circle class="mascot-glow" cx="70" cy="70" r="60" fill="url(#ms-glow)"/>
+
+                <!-- sinar -->
+                <g class="mascot-rays">
+                    <g class="mascot-rays-inner">
+                        <rect x="66" y="6" width="8" height="18" rx="4" fill="#ffb347"/>
+                        <rect x="67" y="12" width="6" height="12" rx="3" fill="#ffcf6e" transform="rotate(30 70 70)"/>
+                        <rect x="66" y="6" width="8" height="18" rx="4" fill="#ffb347" transform="rotate(60 70 70)"/>
+                        <rect x="67" y="12" width="6" height="12" rx="3" fill="#ffcf6e" transform="rotate(90 70 70)"/>
+                        <rect x="66" y="6" width="8" height="18" rx="4" fill="#ffb347" transform="rotate(120 70 70)"/>
+                        <rect x="67" y="12" width="6" height="12" rx="3" fill="#ffcf6e" transform="rotate(150 70 70)"/>
+                        <rect x="66" y="6" width="8" height="18" rx="4" fill="#ffb347" transform="rotate(180 70 70)"/>
+                        <rect x="67" y="12" width="6" height="12" rx="3" fill="#ffcf6e" transform="rotate(210 70 70)"/>
+                        <rect x="66" y="6" width="8" height="18" rx="4" fill="#ffb347" transform="rotate(240 70 70)"/>
+                        <rect x="67" y="12" width="6" height="12" rx="3" fill="#ffcf6e" transform="rotate(270 70 70)"/>
+                        <rect x="66" y="6" width="8" height="18" rx="4" fill="#ffb347" transform="rotate(300 70 70)"/>
+                        <rect x="67" y="12" width="6" height="12" rx="3" fill="#ffcf6e" transform="rotate(330 70 70)"/>
+                    </g>
+                </g>
+
+                <!-- badan -->
+                <circle cx="70" cy="70" r="38" fill="url(#ms-body)"/>
+                <ellipse cx="55" cy="51" rx="11" ry="6" fill="#fff" opacity=".35" transform="rotate(-28 55 51)"/>
+
+                <!-- pipi -->
+                <ellipse cx="46" cy="81" rx="7" ry="4.5" fill="#ff6f61" opacity=".5"/>
+                <ellipse cx="94" cy="81" rx="7" ry="4.5" fill="#ff6f61" opacity=".5"/>
+
+                <!-- mata biasa -->
+                <g class="mascot-eyes">
+                    <g transform="translate(55 68)">
+                        <g class="mascot-eye">
+                            <g class="mascot-pupil">
+                                <ellipse rx="5" ry="6.5" fill="#3b2314"/>
+                                <circle cx="-1.6" cy="-2.4" r="1.8" fill="#fff"/>
+                            </g>
+                        </g>
+                    </g>
+                    <g transform="translate(85 68)">
+                        <g class="mascot-eye">
+                            <g class="mascot-pupil">
+                                <ellipse rx="5" ry="6.5" fill="#3b2314"/>
+                                <circle cx="-1.6" cy="-2.4" r="1.8" fill="#fff"/>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+
+                <!-- mata senang -->
+                <g class="mascot-happy-eyes" fill="none" stroke="#3b2314" stroke-width="3.4" stroke-linecap="round">
+                    <path d="M48.5 69 Q55 61 61.5 69"/>
+                    <path d="M78.5 69 Q85 61 91.5 69"/>
+                </g>
+
+                <!-- mulut -->
+                <path class="mouth-smile" d="M61 82 Q70 91 79 82" fill="none" stroke="#7a3512" stroke-width="3" stroke-linecap="round"/>
+                <g class="mouth-open">
+                    <path d="M60 80 Q70 98 80 80 Z" fill="#7a2c10"/>
+                    <ellipse cx="70" cy="86.5" rx="4.2" ry="2.2" fill="#ff8a7a"/>
+                </g>
+                <ellipse class="mouth-sleep" cx="70" cy="84" rx="3.2" ry="2.6" fill="#7a3512"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
 <script src="{{ url_for('static', filename='js/slider.js') }}"></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
@@ -684,6 +794,7 @@
 <script src="{{ url_for('static', filename='js/loginModal.js') }}"></script>
 <script src="{{ url_for('static', filename='js/cart.js') }}"></script>
 <script src="{{ url_for('static', filename='js/promoPopup.js') }}"></script>
+<script src="{{ url_for('static', filename='js/mascot.js') }}"></script>
 
 </body>
 </html>

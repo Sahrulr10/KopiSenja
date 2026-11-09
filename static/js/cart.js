@@ -234,7 +234,6 @@ buttons.forEach(button => {
             });
         }
 
-        showToast(`${name} ditambahkan`);
         renderCart();
 
         if (!cartPanel.classList.contains("open")) {
