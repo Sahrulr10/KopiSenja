@@ -2188,6 +2188,7 @@ body {
     width: 96px;
     height: 96px;
     z-index: 998;
+    transition: bottom .4s cubic-bezier(.4, 0, .2, 1);   /* baris baru */
     animation: ms-enter .8s cubic-bezier(.34, 1.56, .64, 1) 1s both;
 }
 
@@ -2444,7 +2445,11 @@ body.light-mode .mascot-bubble {
         width: 72px;
         height: 72px;
         right: 12px;
-        bottom: 100px; /* di atas bar keranjang */
+        bottom: 16px;          /* posisi bawaan: pojok kanan bawah */
+    }
+
+    .senja-mascot.cart-active {
+        bottom: 100px;         /* naik di atas bar keranjang */
     }
 
     .mascot-bubble {
@@ -2462,4 +2467,354 @@ body.light-mode .mascot-bubble {
     .mascot-eye {
         animation: none;
     }
+}
+
+/* ================================
+   MASKOT: MENU PILIHAN
+================================ */
+
+.mascot-menu {
+    position: absolute;
+    right: 6px;
+    bottom: calc(100% + 8px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.mascot-menu.show { pointer-events: auto; }
+
+.mascot-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 50px;
+    border: 1px solid rgba(193, 154, 107, .5);
+    background: rgba(20, 14, 10, .96);
+    color: #f3e4cc;
+    font: 600 13px 'Poppins', sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+    opacity: 0;
+    transform: translateY(10px) scale(.85);
+    transform-origin: 100% 100%;
+    transition: opacity .2s ease, transform .3s cubic-bezier(.3, 1.5, .5, 1), background .2s, color .2s;
+}
+
+.mascot-menu-item i { color: #c19a6b; transition: color .2s; }
+
+.mascot-menu.show .mascot-menu-item { opacity: 1; transform: none; }
+.mascot-menu.show .mascot-menu-item:nth-child(1) { transition-delay: .07s; }
+
+.mascot-menu-item:hover {
+    background: #c19a6b;
+    color: #1a1208;
+}
+
+.mascot-menu-item:hover i { color: #1a1208; }
+
+/* ================================
+   MASKOT: POPUP CHAT
+================================ */
+
+.senja-chat {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    height: min(470px, calc(100vh - 160px));
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    background: #140e0a;
+    border: 1px solid rgba(193, 154, 107, .35);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+    font-family: 'Poppins', sans-serif;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px) scale(.92);
+    transform-origin: 90% 100%;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .35s cubic-bezier(.3, 1.3, .5, 1), visibility .25s;
+}
+
+.senja-chat.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+}
+
+/* ekor chat yang menunjuk ke Senja */
+.senja-chat::after {
+    content: "";
+    position: absolute;
+    right: 41px;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    background: #140e0a;
+    border-right: 1px solid rgba(193, 154, 107, .35);
+    border-bottom: 1px solid rgba(193, 154, 107, .35);
+    border-radius: 0 0 4px 0;
+    transform: rotate(45deg);
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 20px 20px 0 0;
+    background: linear-gradient(135deg, rgba(193, 154, 107, .25), rgba(193, 154, 107, .05));
+    border-bottom: 1px solid rgba(193, 154, 107, .2);
+}
+
+.senja-avatar {
+    display: block;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(255, 179, 71, .22);
+}
+
+.chat-header .senja-avatar { animation: chatAvatarBob 3.2s ease-in-out infinite; }
+
+.senja-avatar-sm {
+    width: 28px;
+    height: 28px;
+    box-shadow: 0 0 0 2px rgba(255, 179, 71, .2);
+}
+
+@keyframes chatAvatarBob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-2px); }
+}
+
+.chat-title strong {
+    display: block;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.chat-title span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    color: #9d8c78;
+    font-size: 11px;
+}
+
+.chat-online {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2ecc71;
+    animation: chatPing 2s ease-in-out infinite;
+}
+
+@keyframes chatPing {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, .5); }
+    50%      { box-shadow: 0 0 0 5px rgba(46, 204, 113, 0); }
+}
+
+.chat-close {
+    margin-left: auto;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .08);
+    color: #ccc;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.chat-close:hover { background: #c19a6b; color: #1a1208; }
+
+/* ---------- pesan ---------- */
+
+.chat-messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(193, 154, 107, .4) transparent;
+}
+
+.chat-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    animation: chatIn .3s ease both;
+}
+
+.chat-row.user { justify-content: flex-end; }
+
+@keyframes chatIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.chat-bubble {
+    max-width: 82%;
+    padding: 9px 13px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+.chat-row.bot .chat-bubble {
+    background: rgba(255, 255, 255, .07);
+    color: #eadfcf;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-row.user .chat-bubble {
+    background: #c19a6b;
+    color: #1a1208;
+    font-weight: 500;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-actions { margin-top: 8px; white-space: normal; }
+
+.chat-action {
+    padding: 6px 13px;
+    border-radius: 50px;
+    border: 1px solid rgba(193, 154, 107, .5);
+    background: transparent;
+    color: #e9c991;
+    font: 600 12px 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.chat-action:hover { background: #c19a6b; color: #1a1208; }
+
+/* titik "sedang mengetik" */
+.chat-row.typing .chat-bubble {
+    display: flex;
+    gap: 4px;
+    padding: 12px 14px;
+}
+
+.chat-row.typing .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #c19a6b;
+    animation: chatDot 1s ease-in-out infinite;
+}
+
+.chat-row.typing .dot:nth-child(2) { animation-delay: .15s; }
+.chat-row.typing .dot:nth-child(3) { animation-delay: .3s; }
+
+@keyframes chatDot {
+    0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+    30%           { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ---------- pilihan pertanyaan ---------- */
+
+.chat-suggest {
+    padding: 10px 12px 12px;
+    border-top: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 0 0 20px 20px;
+}
+
+.chat-suggest-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #8f7d66;
+    font: 600 10px 'Poppins', sans-serif;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.chat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 112px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(193, 154, 107, .4) transparent;
+}
+
+.chat-chip {
+    padding: 6px 11px;
+    border-radius: 50px;
+    border: 1px solid rgba(193, 154, 107, .4);
+    background: rgba(193, 154, 107, .08);
+    color: #e9c991;
+    font: 500 12px 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.chat-chip:hover { background: #c19a6b; color: #1a1208; }
+.chat-chip.asked { opacity: .6; }
+.chat-chips.is-disabled .chat-chip { opacity: .4; pointer-events: none; }
+
+/* ---------- mascot saat chat terbuka ---------- */
+
+.senja-mascot.is-thinking .mascot-btn { animation: ms-think 1.2s ease-in-out infinite; }
+
+@keyframes ms-think {
+    0%, 100% { transform: rotate(-5deg); }
+    50%      { transform: rotate(5deg) translateY(-3px); }
+}
+
+/* ---------- light mode ---------- */
+
+body.light-mode .mascot-menu-item {
+    background: rgba(255, 255, 255, .97);
+    color: #2a1a0e;
+}
+
+body.light-mode .senja-chat,
+body.light-mode .senja-chat::after { background: #fffaf3; }
+
+body.light-mode .chat-title strong { color: #2a1a0e; }
+body.light-mode .chat-row.bot .chat-bubble { background: rgba(0, 0, 0, .06); color: #2a1a0e; }
+body.light-mode .chat-chip,
+body.light-mode .chat-action { color: #7a4b1e; }
+
+/* ---------- mobile ---------- */
+
+@media (max-width: 768px) {
+    .senja-chat {
+        width: calc(100vw - 24px);
+        height: min(440px, calc(100vh - 270px));
+    }
+
+    .senja-chat::after { right: 29px; }
+    .chat-chips { max-height: 96px; }
+    .mascot-menu-item { padding: 9px 14px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-row,
+    .chat-header .senja-avatar,
+    .chat-online,
+    .chat-row.typing .dot { animation: none; }
 }

@@ -180,28 +180,6 @@
 
 </section>
 
-<!-- PROMO POPUP -->
-<div class="promo-overlay" id="promo-overlay">
-
-    <div class="promo-popup">
-
-        <div class="promo-progress-ring">
-            <svg viewBox="0 0 44 44">
-                <circle class="promo-progress-track" cx="22" cy="22" r="18"></circle>
-                <circle class="promo-progress-bar" cx="22" cy="22" r="18"></circle>
-            </svg>
-        </div>
-
-        <img
-            src="{{ url_for('static', filename='img/promopopup.png') }}"
-            alt="Promo Kopi Senja"
-            class="promo-image"
-        >
-
-    </div>
-
-</div>
-
 <!-- BLOG -->
 <section id="blog" class="section">
 
@@ -703,6 +681,59 @@
 <div class="senja-mascot" id="senja-mascot">
     <div class="mascot-bubble" id="mascot-bubble"></div>
 
+    <!-- Pilihan saat mascot diklik -->
+    <div class="mascot-menu" id="mascot-menu" role="menu">
+        <button type="button" class="mascot-menu-item" data-action="ask" role="menuitem">
+            Tanyakan Senja?
+        </button>
+        <button type="button" class="mascot-menu-item" data-action="hai" role="menuitem">
+            Hai Senja
+        </button>
+    </div>
+
+    <!-- Popup chat -->
+    <div class="senja-chat" id="senja-chat" role="dialog" aria-label="Chat dengan Senja" aria-hidden="true">
+
+        <!-- wajah mini Senja (dipakai ulang sebagai avatar) -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+            <defs>
+                <radialGradient id="sf-body" cx="38%" cy="32%" r="75%">
+                    <stop offset="0%" stop-color="#ffe9a8"/>
+                    <stop offset="55%" stop-color="#ffb347"/>
+                    <stop offset="100%" stop-color="#f0782e"/>
+                </radialGradient>
+                <symbol id="senja-face" viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="19" fill="url(#sf-body)"/>
+                    <ellipse cx="14" cy="12" rx="5" ry="2.8" fill="#fff" opacity=".35" transform="rotate(-28 14 12)"/>
+                    <ellipse cx="11" cy="24" rx="3" ry="2" fill="#ff6f61" opacity=".5"/>
+                    <ellipse cx="29" cy="24" rx="3" ry="2" fill="#ff6f61" opacity=".5"/>
+                    <ellipse cx="14.5" cy="19" rx="2.2" ry="2.9" fill="#3b2314"/>
+                    <ellipse cx="25.5" cy="19" rx="2.2" ry="2.9" fill="#3b2314"/>
+                    <path d="M16 25 Q20 29 24 25" fill="none" stroke="#7a3512" stroke-width="1.8" stroke-linecap="round"/>
+                </symbol>
+            </defs>
+        </svg>
+
+        <div class="chat-header">
+            <svg class="senja-avatar" viewBox="0 0 40 40" aria-hidden="true"><use href="#senja-face"></use></svg>
+            <div class="chat-title">
+                <strong>Senja</strong>
+                <span><i class="chat-online"></i> Bot Kopi Senja</span>
+            </div>
+            <button type="button" class="chat-close" id="chat-close" aria-label="Tutup chat">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+
+        <div class="chat-suggest">
+            <span class="chat-suggest-label">Pilih pertanyaan</span>
+            <div class="chat-chips" id="chat-chips"></div>
+        </div>
+
+    </div>
+
     <span class="mascot-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
 
     <div class="mascot-float">
@@ -793,7 +824,6 @@
 <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
 <script src="{{ url_for('static', filename='js/loginModal.js') }}"></script>
 <script src="{{ url_for('static', filename='js/cart.js') }}"></script>
-<script src="{{ url_for('static', filename='js/promoPopup.js') }}"></script>
 <script src="{{ url_for('static', filename='js/mascot.js') }}"></script>
 
 </body>
